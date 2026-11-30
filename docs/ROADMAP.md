@@ -1,173 +1,121 @@
-# Roadmap: ProStreet Running Natively on Linux & in the Browser
+# Roadmap: ProStreet Reborn (Browser + Seamless Online Multiplayer)
 
-> This is the actionable plan to get from the current state (WinMain running, asset streaming active, attribute tree parsing) to a playable game — first natively on Linux, then in the browser via WebGPU.
+> This document defines the engineering roadmap to take *Need for Speed: ProStreet* from its current bootable state to a fully playable web experience with **seamless drop-in Career & Race Day online multiplayer**.
 
 ---
 
 ## Where We Are Now
 
 ```
-x86 → C lift ✅  55,175 functions lifted
-Runtime build ✅  compiles clean with -Werror (STRICT=1)
-Imports bound ✅  371/371 across 15 DLLs
-Shader pipeline ✅  591/591 D3D9 → WGSL, all validate
-D3D9 HLE ✅  device + buffers + draw + textures + offline software rasterizer (swrast)
-D3DX Effects ✅  all 34 effects parsed, preshaders (PRES) executed, parameter binding
-WebGPU triangle ✅  renders in Chrome
-Web build ✅  compiles to 57 MB .wasm
-CRT start-up ✅  completes (unpacked image post-load state)
-main() ✅  WinMain entered & running (0x004afee0)
-D3D9 / DisplayDevice ✅  initialized (pDev=0x4c0001f0, 0x032a5fc0)
-Asset Loading ✅  GLOBALA.BUN mounted, ATTRIBUTES.BIN parsed, car geometries/textures loaded
-Dump-state repair ✅  zeroing fallback & list head table support retail/repack installs
-Window message pump ✅  PeekMessageA/GetMessageA/DispatchMessageA host pump implemented
-D3D9/D3DX lifecycle ✅  BeginScene/EndScene/Present & ID3DXEffect pass lifecycle ticking
-Native game flow ✅  scripted run: profile creation, main menu, Race Day event, into the race
-Offline frame render ✅  swrast renders 3D frames to .ppm files (e.g. out/frame_300_rt*.ppm)
+x86 → C lift ✅           56,140 functions lifted across 64 shards (+ 4,950 diabolus)
+Runtime build ✅          compiles clean with -Werror (STRICT=1)
+Imports bound ✅          371/371 across 15 Win32 DLLs
+Shader pipeline ✅        591/591 D3D9 → WGSL, all pass naga validation
+D3D9 HLE ✅               device, dynamic vertex buffers, textures, states, swrast
+D3DX Effects ✅           all 34 effects parsed & bound from .rsrc / .HEAVEN
+WebAssembly build ✅      compiles to ~100 MB .wasm module (wasm32-wasip1-threads)
+WebGPU Renderer ✅        draws in browser with dynamic vertex pulling & uniform buffers
+Web Audio Engine ✅       AudioWorklet mixer streaming 44.1 kHz sound (1.26M+ samples)
+Web Landing Page ✅       ProStreet welcome portal & direct launcher live at localhost:8080/
+Game flow (Browser) ✅    intro movies, profile creation (OPFS), main menu, car select, race boot
+Offline verification ✅   headless scripted runner & software rasterizer (.ppm dumps)
 
-Current front 🟡  Live window display (SDL2/Vulkan) & AEMS audio modules
-Game systems 🟡  headless input, menus and racing working; live display & audio not started
+Current Front 🟡          Multi-race transitions, AEMS engine sound lifting, & Online drop-in
+Primary Goal 🏆           Playable in Browser with Seamless Drop-In Online Multiplayer
 ```
 
 ---
 
-## Phase 1 — Fix the Boot & Window Pump (Native Linux) ✅ COMPLETED
+## Star Feature: Seamless Drop-In Online Multiplayer (Career & Race Day)
 
-**Goal:** `./out/prostreet` runs past CRT init, enters `WinMain`, loads base assets, and begins frame pumping.
+Rather than relying on legacy disconnected LAN menus with manual IP addresses, the browser port implements a **modern drop-in online multiplayer architecture**:
 
-### 1.1 CRT Startup & Constructor Initialization ✅ DONE
-In the unpacked memory image (`artifacts/nfs.exe.unpacked`), the C runtime startup state (`0x100f4c4`) is loaded in its post-load initialized state (`2`). `_WinMainCRTStartup` completes cleanly without crashing.
+```mermaid
+flowchart TD
+    A["Player enters Career / Race Day Event\n(e.g., Chicago Grip 1)"] --> B["Hook Event Trigger in Memory\n(Detects Track ID & Event ID)"]
+    B --> C["WebSocket Matchmaker\n({ event: 'CHICAGO_GRIP', car: 'EVO_X' })"]
+    C --> D{"Are other online players\nentering this event?"}
+    D -->|Yes| E["Spawn Real Online Players\non Starting Grid"]
+    D -->|No / Empty Slots| F["Fill remaining slots with AI"]
+    E --> G["Live Race: 60Hz Vehicle State Sync\n(Position, Steering, Collisions, Smoke)"]
+    F --> G
+```
 
-### 1.2 Reach `WinMain()` ✅ DONE
-`WinMain` entered at `0x004afee0`. Background worker threads active; EA filesystem initialized.
-
-### 1.3 Attribute Tree & Asset Loading ✅ DONE
-All 251 attributes complete validation cleanly. Secondary asset archives (`L6R_FE.BUN`, `FRONTDLC.BUN`, `STREAML6R_FE.BUN`) and car packages (`CARS/LANCEREVOX`, `CARS/MUSTANGGT`) mount cleanly.
-
-### 1.4 Window Message Pump & D3D9 Present ✅ DONE
-`CreateWindowExA` and message loop pumping (`PeekMessageA`, `GetMessageA`, `DispatchMessageA`) implemented. D3D9 device scene lifecycle (`BeginScene`, `EndScene`, `Present`) ticks continuously past thousands of frames.
-
----
-
-## Phase 2 — Rendering & D3DX Effects (Native Linux) 🟡 IN PROGRESS
-
-**Goal:** Game effects are evaluated and rendered on Linux.
-
-### 2.1 D3DX Effect System ✅ DONE
-- [x] All 34 ProStreet compiled effects parse to completion (`lifter/runtime/d3dx_effect.c`).
-- [x] Preshader interpreter (PRES) implemented and verified against Wine D3DX9 specs.
-- [x] Effect parameter-to-register bindings, techniques, and passes active.
-- [x] D3DX math functions implemented and covered by unit tests.
-
-### 2.2 Offline Software Rasterizer ✅ DONE
-- [x] Software rasterizer (`lifter/runtime/swrast.c`) renders 3D draw calls offline.
-- [x] Frames dumped to `.ppm` files via `PROSTREET_FRAMEDUMP=<frame>`.
-
-### 2.3 Live Display Window (CURRENT FRONT)
-- [ ] Connect `d3d9_hle.c` / `win32.c` `Present()` to a live desktop window (SDL2, Vulkan, or X11/OpenGL) rather than headless/offline PPM rendering.
-
----
-
-## Phase 3 — Game Systems & Interactivity (Native Linux) 🟡 IN PROGRESS
-
-**Goal:** The game is fully playable with screen, gamepad, and audio.
-
-| System | State | Details |
-|---|---|---|
-| **Scripted Input** | ✅ Working | DirectInput scripted inputs (`PROSTREET_SCRIPT`) drive menus, car steering, acceleration |
-| **Interactive Input** | 🟡 Next | Wire real physical keyboard and gamepad (evdev / SDL_GameController) |
-| **Menus & Flow** | ✅ Working | Title screen, profile creation dialog, main menu, Race Day event selection, and post-race menus (FeEventMatchup, FePostRaceRewards, FEHubOnline) |
-| **Race Engine & Multi-Race** | ✅ Working | Transitions to game flow 6 (racing), car physics simulation active, multi-race loading across events (Grip, Sector Shootout, Time Attack) with TrackStreamer pool fixes and bounded memory |
-| **Career Persistence** | ✅ Working | OPFS/savefs profile and career save persistence (ALIAS_PLAYER, CAREER_01: prize money, car damage repair, career progression) across reloads |
-| **Audio** | ❌ Not started | EA's proprietary AEMS modules in sound data need lifting or HLE replacement |
-
-| Task | File(s) | Details |
-|---|---|---|
-| Implement `SetVertexShader` / `SetPixelShader` → track active shader | `lifter/runtime/d3d9_hle.c` | Store the shader handle; apply it at draw time |
-| Implement `SetRenderState`, `SetSamplerState`, `SetTextureStageState` → track state | `lifter/runtime/d3d9_hle.c` | State table, applied at draw time |
-| Implement `DrawPrimitive` / `DrawIndexedPrimitive` → render via OpenGL/Vulkan | `lifter/runtime/d3d9_hle.c` | Use SDL2 + OpenGL 3.3 (or Vulkan) as the native backend; translate vertex/index buffers |
-| Implement `CreateVertexBuffer` / `CreateIndexBuffer` / `Lock` / `Unlock` | `lifter/runtime/d3d9_hle.c` | Allocate host-side buffers, map guest pointers |
-| Implement `CreateTexture` / `SetTexture` / `LockRect` / `UnlockRect` | `lifter/runtime/d3d9_hle.c` | Load texture data from guest memory into GPU textures |
-
-### 2.3 Shader Execution (Native Path)
-
-| Task | File(s) | Details |
-|---|---|---|
-| At draw time, translate the active D3D9 shader bytecode → GLSL (or use the CPU interpreter) | `lifter/tools/shader2wgsl.c` (adapt for GLSL) or new `shader2glsl.c` | 591 shaders already parse; need a GLSL backend or use the existing WGSL → naga → SPIR-V pipeline |
-| Wire shader constants from `SetVertexShaderConstantF` / `SetPixelShaderConstantF` | `lifter/runtime/d3d9_hle.c` | Copy constant registers to uniform buffers |
-
-**Done when:** `./out/prostreet` renders at least one frame with geometry visible (even if textures/effects are wrong).
+### Core Architecture:
+1. **Event Hooking in Guest Memory**:
+   - When a player selects an event in Career or Race Day, the runtime detects the active `event_id` and `track_id` in memory before `FeEventMatchup.fng` and the 3D scene load.
+2. **WebSocket Event Rooms (`web/src/net/`)**:
+   - The browser's network worker automatically subscribes to an active room for that track session:
+     ```json
+     {
+       "type": "join_event",
+       "room": "EVENT_CHICAGO_GRIP_01",
+       "player": "Ryan Cooper",
+       "car": "LANCEREVOX",
+       "tune": "..."
+     }
+     ```
+3. **Grid Slot Injection (`roam_game.c` / `roam_core.c`)**:
+   - Rather than populating all grid slots with local AI, remote online players are spawned directly onto the starting grid alongside you.
+4. **Dynamic Grid Filling**:
+   - If fewer human players are queueing for that event, offline AI cars fill the empty slots seamlessly so players never wait.
+5. **60 Hz Live Vehicle Sync**:
+   - Position `(X, Y, Z)` & Orientation `(Pitch, Yaw, Roll)`
+   - Velocity, acceleration, and RPM
+   - Steering angle and suspension compression
+   - Nitrous flames, tire smoke, and collision response
 
 ---
 
-## Phase 3 — Game Systems (Native Linux)
+## Current Identified Issues & Technical Blockers
 
-**Goal:** The game is interactive — menus work, a race loads.
-
-| System | Task | Details |
+| Issue | Impact | Path to Resolution |
 |---|---|---|
-| **File I/O** | Implement `CreateFileA` → map game asset paths to `game/` directory | Already partially done; needs EA's `.bff` archive reading |
-| **Audio** | Implement `DirectSoundCreate` / `IDirectSoundBuffer` → SDL_audio or PipeWire | 1 `dsound.dll` import; need buffer creation + playback |
-| **Input** | Implement `DirectInput8Create` / `IDirectInputDevice8` → SDL_GameController or evdev | 1 `dinput8.dll` import; keyboard + gamepad |
-| **Registry** | Implement `RegOpenKeyExA` / `RegQueryValueExA` → read from `app/registry-defaults.txt` | Already have the defaults file |
-| **Networking** | Implement winsock stubs (`ws2_32.dll`, 37 imports) → return errors / no-network | Already implemented; verify LAN code doesn't crash |
-| **Menus** | Debug and fix the game's menu init path | Depends on D3D9 HLE + file I/O being functional |
-
-**Done when:** Game reaches main menu, player can navigate menus, and a race loads.
+| **Multi-Race Transition / Unloader** | Finishing Race 1 and entering Race 2/3 from `FEHubOnline.fng` can overflow the 4 GB WASM memory limit. | Ensure track streamer unmounts previous track geometry and frees guest heap blocks between events. |
+| **Authentic Engine Audio (AEMS)** | Calls to dynamic x86 AEMS sound banks are skipped; car RPM revs, tire screech, and DJ speech are basic or missing. | Dump sound banks with `PROSTREET_AEMS_DUMP=1` and lift them via `scripts/lift_aems.py` into native C shards. |
+| **Discipline-Specific Mechanics** | Specialized events need validation beyond Grip/Circuit. | Implement and verify Drag staging/burnout mini-game, Drift angle scoring multiplier, and Speed Challenge highway streaming. |
+| **`artifacts/nfs.exe.unpacked` Dependency** | Lifter and boot scripts currently default to an unpacked memory image. | Update lifter and `mem_load_pe()` to directly read the retail `game/nfsps.exe` (or embed static data in WASM). |
+| **Browser Gamepad Input** | Currently only keyboard is routed to the browser canvas. | Wire `navigator.getGamepads()` in `platform_web.c` for analog stick steering and analog trigger throttle/brake. |
 
 ---
 
-## Phase 4 — Browser Port (WebGPU + WebAssembly)
+## Planned Feature Roadmap
 
-**Goal:** The game runs in a Chromium browser tab using WebGPU.
+### Phase 1: In-Browser Career & Race Day Multi-Race Flow ✅ COMPLETED
+- [x] Boot game in browser with WebGPU and Web Audio.
+- [x] Host ProStreet welcome landing page with one-click play at `localhost:8080/`.
+- [x] Complete post-race sequence: Finish Line → Results (`FeEventMatchup.fng`) → Rewards (`FePostRaceRewards.fng`) → Hub (`FEHubOnline.fng`).
+- [x] Multi-race loading across events (Grip, Sector Shootout, Time Attack) with TrackStreamer pool fixes and bounded memory.
+- [x] Career save persistence (prize money, car repairs, unlocked stages) in OPFS across browser reloads.
+- [x] Save import / export toolbar in browser UI.
 
-> This phase builds on Phase 2 — the native D3D9 HLE translates directly to the web runtime.
+### Phase 2: Seamless Drop-In Online Multiplayer (Current Front 🏆)
+- [ ] Wire event-based room discovery in `web/src/net/index.ts`.
+- [ ] Implement grid slot injection in `web/runtime/web/runtime/roam_game.c`.
+- [ ] Live 60 Hz vehicle state replication (position, rotation, steering, smoke).
+- [ ] Hybrid AI backfill for unpopulated grid slots.
 
-### 4.1 Web Runtime
+### Phase 3: Authentic AEMS Engine & Tire Audio
+- [ ] Lift relocatable x86 AEMS sound module banks using `scripts/lift_aems.py`.
+- [ ] Stream authentic engine RPM curves, turbo blow-offs, tire screeching, and speech through the AudioWorklet.
 
-| Task | File(s) | Details |
-|---|---|---|
-| Port CRT constructor fixes to wasm runtime | `web/runtime/` | Same `.data` init fixes from Phase 1 |
-| Port `Direct3DCreate9` + `IDirect3DDevice9` to WebGPU backend | `web/runtime/web/gpu_web.c` | Already has encoder + proto infrastructure; wire up device creation |
-| Port D3DX HLE to wasm | `web/runtime/web/` (new files) | Same C code, compiled to wasm |
-| Wire shader pipeline: D3D9 bytecode → WGSL (already done!) → WebGPU pipeline | `web/src/gpu/encoder.ts`, `web/src/gpu/wgsl.ts` | 591 shaders already translate; need to hook into the draw path |
+### Phase 3: Seamless Drop-In Online Multiplayer
+- [ ] Wire event-based room discovery in `web/src/net/index.ts`.
+- [ ] Implement grid slot injection in `web/runtime/web/runtime/roam_game.c`.
+- [ ] Live 60 Hz vehicle state replication (position, rotation, steering, smoke).
+- [ ] Hybrid AI backfill for unpopulated grid slots.
 
-### 4.2 Asset Delivery
+### Phase 4: All Racing Disciplines & Physics
+- [ ] **Drag Mode**: Staging line trigger, burnout tire heating, and manual clutch/shifting.
+- [ ] **Drift Mode**: Drift angle scoring calculation and multiplier tracking.
+- [ ] **Speed Challenge**: High-speed highway streamer stability and rollover physics.
 
-| Task | File(s) | Details |
-|---|---|---|
-| Serve game files via the web server | `web/start.sh` | Already serves `game/` directory; need to handle `.bff` archive reads |
-| Implement OPFS-based caching for game assets | `web/src/app/` | Cache extracted assets in browser storage |
-
-### 4.3 Audio & Input
-
-| Task | File(s) | Details |
-|---|---|---|
-| Implement Web Audio API backend | `web/runtime/web/audio_web.c`, `web/src/app/` | Replace DirectSound with Web Audio |
-| Implement keyboard/gamepad input via browser APIs | `web/runtime/web/input_web.c`, `web/src/app/controls.ts` | Replace DirectInput with `KeyboardEvent` / Gamepad API |
-
-### 4.4 Performance
-
-| Task | Details |
-|---|---|
-| Profile WASM memory usage (4 GB limit) | 23 MB image + game assets must fit in wasm linear memory |
-| Optimise shader compilation (591 shaders) | Pre-compile pipeline cache; lazy-load shaders |
-| Multi-threaded execution | SharedArrayBuffer + Web Workers for game thread vs render thread |
-
-**Done when:** Game runs in Chrome/Firefox, main menu is navigable, a race renders at >1 FPS.
-
----
-
-## Phase 5 — Polish & Playability
-
-| Task | Details |
-|---|---|
-| Frame rate optimisation | Target 30+ FPS in browser |
-| Save/load game state | LocalStorage or IndexedDB |
-| Full shader correctness | Per-shader rendered-output comparison against reference |
-| Missing D3D9 features | Render targets, stencil, multi-pass effects |
-| Sound mixing | Positional audio, engine sounds, music |
-| Networking | LAN multiplayer via WebRTC (stretch goal) |
+### Phase 5: Web Community & Platform Features
+- [ ] **Gamepad & Controller Support**: DualShock, Xbox, and generic gamepad support with analog triggers and stick steering.
+- [ ] **Car Blueprint & Tuning Sharing**: Export and import car blueprints (Autosculpt, liveries, performance stages) between players.
+- [ ] **Global Online Leaderboards**: Best lap times, top speed in Speed Challenge, and drift scores synced to the web backend.
+- [ ] **Spectator / Replay Mode**: Ability to watch live Race Day showdowns from trackside cameras.
+- [ ] **Zero-Unpack Build Pipeline**: Direct retail `nfsps.exe` support with zero manual dumping tools required.
 
 ---
 
@@ -175,15 +123,11 @@ All 251 attributes complete validation cleanly. Secondary asset archives (`L6R_F
 
 ```mermaid
 flowchart LR
-    A["Fix CRT Boot\n(Done ✅)"] --> B["Reach WinMain()\n(Done ✅)"]
-    B --> C["Attribute Tree Fix\n(Phase 1.3 ✅)"]
-    C --> D["Window Message Pump\n(Phase 1.4 ✅)"]
-    D --> E["Secondary Assets\n(Phase 1.5 🟡)"]
-    E --> F["D3DX Effects + Rendering\n(Phase 2)"]
-    F --> G["Game Systems\n(Phase 3)"]
-    F --> H["WebGPU Port\n(Phase 4)"]
-    G --> I["Playable Native\n🎮"]
-    H --> J["Playable in Browser\n🌐"]
+    A["In-Browser Playable\n(Done ✅)"] --> B["Multi-Race Flow\n(Phase 1 🟡)"]
+    B --> C["AEMS Engine Audio\n(Phase 2)"]
+    B --> D["Seamless Online Races\n(Phase 3 🏆)"]
+    C --> E["Drag/Drift Modes\n(Phase 4)"]
+    D --> F["Leaderboards & Blueprints\n(Phase 5)"]
+    E --> G["Full ProStreet Reborn\n🌐 🎮"]
+    F --> G
 ```
-
-> **Current status**: Phase 1.3 (attribute tree validation via `sub_005310e0_impl` safe override in `g_dtab`) and Phase 1.4 (Win32 window message pump and D3D9/D3DX scene lifecycle) are resolved. Execution advances into Phase 1.5 (secondary asset processing and engine scene initialization).
