@@ -721,7 +721,7 @@
         <a href="#features">Features</a>
         <a href="#how">How To Play</a>
         <a href="#faq">FAQ</a>
-        <a class="btn btn-primary" href="test/hostcheck.html?wasm=/prostreet.wasm&amp;pages=40960&amp;pool=32&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1">Launch Game</a>
+        <a class="btn btn-primary" href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/game/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=40960&amp;pool=32&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1">Launch Game</a>
       </nav>
     </div>
   </header>
@@ -738,7 +738,7 @@
           </h1>
           <p class="lead">Need for Speed: ProStreet, rebuilt for the browser. A work-in-progress WebAssembly + WebGPU port that brings the legal street racing showdown to a single link.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="test/hostcheck.html?wasm=/prostreet.wasm&amp;pages=40960&amp;pool=32&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1">Launch Game</a>
+            <a class="btn btn-primary" href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/game/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=40960&amp;pool=32&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1">Launch Game</a>
             <a class="btn btn-ghost" href="https://github.com/uvindusl/NFSProStreet_online" target="_blank" rel="noopener noreferrer">Source Code</a>
           </div>
           <p class="warning"><strong>Bring your own game files.</strong> You need a legally owned copy of Need for Speed: ProStreet. This project does not include or distribute copyrighted game assets.</p>
@@ -878,7 +878,7 @@
             <h2>Ready For Race Day?</h2>
             <p>Open the browser build, bring your own game files, and take the experimental ProStreet port for a spin.</p>
           </div>
-          <a class="btn btn-primary" href="test/hostcheck.html?wasm=/prostreet.wasm&amp;pages=40960&amp;pool=32&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1">Launch Game</a>
+          <a class="btn btn-primary" href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/game/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=40960&amp;pool=32&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1">Launch Game</a>
         </div>
       </div>
     </section>
@@ -896,13 +896,13 @@
   <script>
     // Wire R2 endpoint: checks embedded default, localStorage, or ?r2=
     (() => {
-      const DEFAULT_R2_URL = '__R2_PUBLIC_URL__';
+      const DEFAULT_R2_URL = 'https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev';
       const q = new URLSearchParams(window.location.search);
       const r2Query = q.get('r2');
       if (r2Query) {
         localStorage.setItem('ps_r2_endpoint', r2Query.replace(/\/+$/, ''));
       }
-      const r2Base = localStorage.getItem('ps_r2_endpoint') || (DEFAULT_R2_URL.startsWith('http') ? DEFAULT_R2_URL : '');
+      const r2Base = localStorage.getItem('ps_r2_endpoint') || DEFAULT_R2_URL;
       if (r2Base) {
         document.querySelectorAll('a[href*="test/hostcheck.html"]').forEach(btn => {
           try {
@@ -910,7 +910,7 @@
             u.searchParams.set('wasm', `${r2Base}/prostreet.wasm`);
             u.searchParams.set('database', `${r2Base}/game/`);
             u.searchParams.set('manifest', `${r2Base}/data-manifest.json`);
-            btn.setAttribute('href', u.pathname.replace(/^\//, '') + u.search);
+            btn.setAttribute('href', u.pathname + u.search);
           } catch {}
         });
       }
