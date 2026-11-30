@@ -98,7 +98,12 @@ http.createServer((req, res) => {
   for (const dir of ['dist-dev', 'dist']) {
     let abs = path.join(WEB, dir, path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
     if (!abs.startsWith(path.join(WEB, dir))) return fail(res, 403);
-    try { if (fs.statSync(abs).isDirectory()) abs = path.join(abs, 'index.html'); } catch { continue; }
+    try {
+      if (fs.statSync(abs).isDirectory()) {
+        const welcome = path.join(abs, 'welcome.html');
+        abs = fs.existsSync(welcome) ? welcome : path.join(abs, 'index.html');
+      }
+    } catch { continue; }
     if (fs.existsSync(abs)) return sendFile(req, res, abs, TYPES[path.extname(abs)] ?? 'application/octet-stream');
   }
   fail(res, 404);
