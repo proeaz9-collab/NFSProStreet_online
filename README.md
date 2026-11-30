@@ -2,6 +2,8 @@
 
 An experimental, from-scratch **static recompilation** of the 2007 PC game *Need for Speed: ProStreet*.
 
+<img width="1642" height="911" alt="image" src="https://github.com/user-attachments/assets/8e898882-bb85-4f7c-ac73-a1ad06defed2" />
+
 The game's x86 code is translated to C ahead of time. That C is compiled into a native binary and to WebAssembly, backed by a hand-written Win32 / Direct3D 9 / D3DX high-level emulation layer. The project runs both natively and directly inside modern web browsers using WebGPU and Web Audio.
 
 > **Status: Playable in Browser (WebGPU) & Native Bootable (Headless).** 
