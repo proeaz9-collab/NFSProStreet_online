@@ -251,6 +251,124 @@
           inset 0 0 0 6px rgba(0, 0, 0, 0.55);
       }
 
+      .tabs {
+        --tab-bg: var(--panel);
+        --tab-active-bg: var(--panel-strong);
+        --tab-text: var(--muted);
+        --tab-active-text: var(--text);
+        --tab-border: var(--line);
+      }
+
+      .tab-nav {
+        --tab-height: 44px;
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--tab-border);
+      }
+
+      .tab-link {
+        flex: 0 0 auto;
+        padding: var(--tab-height) 16px;
+        font:
+          800 13px/1 "Arial Narrow",
+          "Franklin Gothic Medium",
+          sans-serif;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--tab-text);
+        background: var(--tab-bg);
+        border: none;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background 0.15s ease,
+          border-color 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .tab-link:hover,
+      .tab-link:focus-visible {
+        color: var(--tab-active-text);
+        background: var(--tab-active-bg);
+        border-color: var(--red);
+      }
+
+      .tab-link.active {
+        color: var(--tab-active-text);
+        background: var(--tab-active-bg);
+        border-color: var(--red);
+      }
+
+      .tab-content {
+        display: none;
+        padding: 24px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-top: 0;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      /* ==== tab content styles (simple placeholders) ==== */
+
+      .tab-content p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .tab-content h3 {
+        margin: 0 0 12px;
+        font:
+          800 24px/0.95 "Arial Narrow",
+          "Franklin Gothic Medium",
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: -0.02em;
+      }
+
+      /* ==== individual tab placeholder content ==== */
+
+      #tab-play h3 {
+        color: var(--red-hot);
+      }
+      #tab-saves h3 {
+        color: var(--muted);
+      }
+      #tab-online h3 {
+        color: var(--accent-soft);
+      }
+      #tab-friends h3 {
+        color: var(--silver);
+      }
+      #tab-crews h3 {
+        color: var(--muted);
+      }
+      #tab-music h3 {
+        color: var(--muted);
+      }
+      #tab-graphics h3 {
+        color: var(--accent-soft);
+      }
+      #tab-game h3 {
+        color: var(--red-hot);
+      }
+      #tab-mods h3 {
+        color: var(--muted);
+      }
+      #tab-controls h3 {
+        color: var(--red-hot);
+      }
+      #tab-about h3 {
+        color: var(--muted);
+      }
+
       .btn-primary {
         color: #fff;
         background: linear-gradient(135deg, var(--red-hot), var(--red));
@@ -931,9 +1049,9 @@
                 >Source Code</a
               >
             </div>
-            <p class="warning">
+            <!-- <p class="warning">
               The game is hosted and ready to play — no additional files needed.
-            </p>
+            </p> -->
           </div>
 
           <aside class="hero-panel" aria-label="Build status">
@@ -968,6 +1086,62 @@
               </div>
             </div>
           </aside>
+        </div>
+      </section>
+
+      <section id="settings">
+        <div class="wrap">
+          <!-- <div class="section-title">
+            <h2>Settings</h2>
+          </div> -->
+          <div class="tabs">
+            <div class="tab-nav">
+              <a class="tab-link active" data-tab="play">Play</a>
+              <a class="tab-link" data-tab="saves">Saves</a>
+              <a class="tab-link" data-tab="online">Online</a>
+              <a class="tab-link" data-tab="friends">Friends</a>
+              <a class="tab-link" data-tab="crews">Crews</a>
+              <a class="tab-link" data-tab="music">Music</a>
+              <a class="tab-link" data-tab="graphics">Graphics</a>
+              <a class="tab-link" data-tab="game">Game</a>
+              <a class="tab-link" data-tab="mods">Mods</a>
+              <a class="tab-link" data-tab="controls">Controls</a>
+              <a class="tab-link" data-tab="about">About</a>
+            </div>
+            <div class="tab-content" id="tab-play">
+              <p>Play section content.</p>
+            </div>
+            <div class="tab-content" id="tab-saves">
+              <p>Saves section content.</p>
+            </div>
+            <div class="tab-content" id="tab-online">
+              <p>Online section content.</p>
+            </div>
+            <div class="tab-content" id="tab-friends">
+              <p>Friends section content.</p>
+            </div>
+            <div class="tab-content" id="tab-crews">
+              <p>Crews section content.</p>
+            </div>
+            <div class="tab-content" id="tab-music">
+              <p>Music section content.</p>
+            </div>
+            <div class="tab-content" id="tab-graphics">
+              <p>Graphics section content.</p>
+            </div>
+            <div class="tab-content" id="tab-game">
+              <p>Game section content.</p>
+            </div>
+            <div class="tab-content" id="tab-mods">
+              <p>Mods section content.</p>
+            </div>
+            <div class="tab-content" id="tab-controls">
+              <p>Controls section content.</p>
+            </div>
+            <div class="tab-content" id="tab-about">
+              <p>About section content.</p>
+            </div>
+          </div>
         </div>
       </section>
 
