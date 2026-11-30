@@ -20,6 +20,7 @@
 import type { GameProcess } from '../host/process';
 import { HostKind } from '../host/abi';
 import { attachNet, type NetLink, type NetOptions, type NetPeer, type NetState, type NetStats } from './index';
+import { appUrl } from '../host/base';
 
 /** NetOptions' callbacks: the worker sends the page each call of those the page gave */
 export const CALLBACKS = ['log', 'onPeers', 'onNotice', 'onLobby', 'onSay', 'onBump', 'onBattle', 'onCoop', 'onFriend', 'onBack', 'onQueue',

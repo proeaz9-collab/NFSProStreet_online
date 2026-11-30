@@ -6,6 +6,7 @@
 
 import type { FromPredownload, ToPredownload } from '../host/predownload-worker';
 import { DATA_BASE, MANIFEST_URL, aheadFiles, languageMovies, manifestFiles, scanCache, type Manifest, type Packs } from '../host/datacache';
+import { appUrl } from '../host/base';
 
 export type DownloadState = 'idle' | 'running' | 'paused' | 'done' | 'error';
 export interface DownloadStatus {
@@ -51,7 +52,7 @@ export class Predownload {
 
   start() {
     if (this.w) return;
-    const w = this.w = new Worker(new URL('/host/predownload-worker.js', import.meta.url), { type: 'module', name: 'predownload' });
+    const w = this.w = new Worker(appUrl('host/predownload-worker.js'), { type: 'module', name: 'predownload' });
     this.samples = [];
     w.onmessage = (e: MessageEvent<FromPredownload>) => this.message(w, e.data);
     w.onerror = e => this.message(w, { t: 'error', msg: e.message || 'it stopped unexpectedly' });

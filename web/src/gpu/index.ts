@@ -15,6 +15,7 @@
 import type { GameProcess } from '../host/process';
 import { HostKind } from '../host/abi';
 import { MemoryBuffer } from '../host/memory';
+import { appUrl } from '../host/base';
 import * as P from './proto';
 import { avifDecodes } from './hqskin';
 import { C, F } from './proto';
@@ -825,7 +826,7 @@ export async function attachRenderer(proc: GameProcess, canvas: HTMLCanvasElemen
   const pngWaiting = new Map<number, { resolve: (b: Blob) => void; reject: (e: Error) => void }>();
   function pngWorkerOf(): Worker {
     if (!pngWorker) {
-      const w = pngWorker = new Worker(new URL('/gpu/png-worker.js', import.meta.url), { type: 'module', name: 'png' });
+      const w = pngWorker = new Worker(appUrl('gpu/png-worker.js'), { type: 'module', name: 'png' });
       w.onmessage = (e: MessageEvent<FromPng>) => {
         const p = pngWaiting.get(e.data.id);
         pngWaiting.delete(e.data.id);
