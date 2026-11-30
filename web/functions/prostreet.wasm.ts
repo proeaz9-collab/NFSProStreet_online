@@ -1,8 +1,14 @@
 interface Env {
-  GAME_BUCKET: R2Bucket;
+  GAME_BUCKET?: R2Bucket;
+  R2_BUCKET?: R2Bucket;
 }
 
 export const onRequest: PagesFunction<Env> = async (context) => {
+  const bucket = context.env.GAME_BUCKET || context.env.R2_BUCKET;
+  if (!bucket) {
+    return new Response('R2 bucket binding (GAME_BUCKET or R2_BUCKET) not configured', { status: 500 });
+  }
+
   const rangeHeader = context.request.headers.get('range');
   let range: any = undefined;
 
@@ -16,7 +22,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   }
 
   // Look for prostreet.wasm in R2 bucket
-  const obj = await context.env.GAME_BUCKET.get('prostreet.wasm', { range });
+  const obj = await bucket.get('prostreet.wasm', { range });
   if (!obj) {
     return new Response('prostreet.wasm not found in R2 bucket', { status: 404 });
   }

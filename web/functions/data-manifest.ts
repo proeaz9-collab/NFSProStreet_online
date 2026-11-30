@@ -1,10 +1,12 @@
 interface Env {
-  GAME_BUCKET: R2Bucket;
+  GAME_BUCKET?: R2Bucket;
+  R2_BUCKET?: R2Bucket;
 }
 
 export const onRequest: PagesFunction<Env> = async (context) => {
+  const bucket = context.env.GAME_BUCKET || context.env.R2_BUCKET;
   // Try fetching data-manifest.json from the R2 bucket
-  const obj = await context.env.GAME_BUCKET.get('data-manifest.json');
+  const obj = bucket ? await bucket.get('data-manifest.json') : null;
   if (obj) {
     const headers = new Headers();
     obj.writeHttpMetadata(headers);

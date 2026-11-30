@@ -1,8 +1,14 @@
 interface Env {
-  GAME_BUCKET: R2Bucket;
+  GAME_BUCKET?: R2Bucket;
+  R2_BUCKET?: R2Bucket;
 }
 
 export const onRequest: PagesFunction<Env> = async (context) => {
+  const bucket = context.env.GAME_BUCKET || context.env.R2_BUCKET;
+  if (!bucket) {
+    return new Response('R2 bucket binding not configured', { status: 500 });
+  }
+
   const url = new URL(context.request.url);
   const rawPath = context.params.path;
   const path = Array.isArray(rawPath) ? rawPath.join('/') : (rawPath as string || '');
@@ -32,7 +38,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   for (const key of candidates) {
     try {
-      const obj = await context.env.GAME_BUCKET.get(key, { range });
+      const obj = await bucket.get(key, { range });
       if (obj) {
         const headers = new Headers();
         obj.writeHttpMetadata(headers);
