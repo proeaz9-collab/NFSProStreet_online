@@ -59,18 +59,34 @@ function head(res, code, type, len, extra = {}) {
     'Cross-Origin-Embedder-Policy': 'require-corp', 'Cross-Origin-Resource-Policy': 'same-origin', 'Cache-Control': 'no-store', ...extra });
 }
 function sendFile(req, res, abs, type, from = 0, to = -1, code = 200, extra = {}) {
-  const size = fs.statSync(abs).size;
+  let size;
+  try {
+    size = fs.statSync(abs).size;
+  } catch {
+    return fail(res, 404);
+  }
   if (to < 0) to = size - 1;
   head(res, code, type, Math.max(0, to - from + 1), extra);
   if (req.method === 'HEAD' || to < from) return res.end();
-  fs.createReadStream(abs, { start: from, end: to }).pipe(res);
+  const stream = fs.createReadStream(abs, { start: from, end: to });
+  stream.on('error', () => fail(res, 500));
+  stream.pipe(res);
 }
 const fail = (res, code) => { head(res, code, 'text/plain', 0); res.end(); };
 
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   const p = decodeURIComponent(u.pathname);
-  if (p === '/prostreet.wasm') return sendFile(req, res, path.join(ROOT, 'out/wasm/prostreet.wasm'), 'application/wasm');
+  if (p === '/prostreet.wasm') {
+    const wasmPath = path.join(ROOT, 'out/wasm/prostreet.wasm');
+    if (!fs.existsSync(wasmPath)) {
+      console.warn(`[serve] 404: ${wasmPath} not found.`);
+      console.warn(`[serve] Build it with scripts/build_wasm.sh or place prostreet.wasm in out/wasm/\n`);
+      head(res, 404, 'text/plain', 0);
+      return res.end(`404: ${wasmPath} not found. Please build it with scripts/build_wasm.sh or provide a wasm binary.`);
+    }
+    return sendFile(req, res, wasmPath, 'application/wasm');
+  }
   if (p === '/seed-manifest') { head(res, 200, 'application/json', Buffer.byteLength(seedManifest)); return res.end(seedManifest); }
   if (p.startsWith('/seed/')) {
     const f = seeds.get(p.slice(6));

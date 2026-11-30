@@ -10,8 +10,21 @@ const q = new URLSearchParams(location.search);
 const pre = document.createElement('pre'); document.body.append(pre);
 const log = (s: string) => { pre.append(s + '\n'); console.log(s); };
 const t0 = performance.now();
-const mod = await WebAssembly.compileStreaming(fetch(q.get('wasm') ?? '/test/hostcheck.wasm'));
-log(`compiled in ${(performance.now() - t0).toFixed(0)} ms`);
+const wasmUrl = q.get('wasm') ?? '/test/hostcheck.wasm';
+log(`loading wasm from ${wasmUrl}...`);
+let mod: WebAssembly.Module;
+try {
+  const resp = await fetch(wasmUrl);
+  if (!resp.ok) {
+    throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+  }
+  mod = await WebAssembly.compileStreaming(resp);
+  log(`compiled in ${(performance.now() - t0).toFixed(0)} ms`);
+} catch (err) {
+  log(`\n❌ Error loading WASM binary (${wasmUrl}):\n${err}`);
+  log(`\nPlease ensure out/wasm/prostreet.wasm exists or build it with:\n  scripts/build_wasm.sh`);
+  throw err;
+}
 
 const saveDir = q.get('save') ?? 'prostreet-save';
 if (q.has('fresh') && q.get('fresh') === '1') {
