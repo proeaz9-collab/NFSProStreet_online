@@ -283,9 +283,11 @@ async function fetchBlock(n: DNode, bi: number, start: number, len: number, t: T
   const what = `${n.path} block ${bi}${t.ahead ? ' (read ahead)' : ''}`, t0 = performance.now();
   const slow = setTimeout(() => note(`[data] ${what}: waiting for the server for ${SLOW_MS / 1000} s`), SLOW_MS);
   try {
-    const run = runUrl(runs.url, n.path, bi, 1, n), range = dataUrl(cfg.dataBase, n.path), f = faults();
+    const isRemote = cfg.dataBase.startsWith('http://') || cfg.dataBase.startsWith('https://');
+    const range = dataUrl(cfg.dataBase, n.path), f = faults();
+    const run = isRemote ? range : runUrl(runs.url, n.path, bi, 1, n);
     for (let k = 1, wait = 250, sized = 0, lost = 0; ; k++, wait = Math.min(wait * 2, 8000)) {
-      const ranged = lost >= 2 && k % 2 === 1, by = ranged ? ' (as a byte range)' : '';
+      const ranged = isRemote || (lost >= 2 && k % 2 === 1), by = ranged ? ' (as a byte range)' : '';
       const r = await fetchOnce(ranged ? range : run, start, len, ranged, !ranged && f.deny > 0 && (bi + 1) % f.deny === 0);
       if (r instanceof Uint8Array) {
         const s = (performance.now() - t0) / 1000;
@@ -1034,8 +1036,9 @@ async function pageRead(m: ReadAsk): Promise<void> {
     const end = Math.min(n.size, m.off + m.len);
     if (m.off < 0 || end <= m.off) throw new Error(`no bytes at ${m.off} (${n.size} in the file)`);
     if (m.exact) {
+      const isRemote = cfg.dataBase.startsWith('http://') || cfg.dataBase.startsWith('https://');
       for (let k = 1; ; k++) {
-        const ranged = k === 3;
+        const ranged = isRemote || k === 3;
         const r = await fetchOnce(ranged ? dataUrl(cfg.dataBase, n.path) : exactUrl(runs.url, n.path, m.off, end - m.off, n),
           m.off, end - m.off, ranged, false);
         if (r instanceof Uint8Array) {
