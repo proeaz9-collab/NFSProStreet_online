@@ -245,12 +245,20 @@ static uint32_t tex_new(uint32_t iface, uint32_t w, uint32_t h, uint32_t levels,
 
 /* Storage of one level of a texture, allocated on first use.  0 if out of range. */
 static uint32_t tex_level(uint32_t tex, uint32_t index, uint32_t *pitch) {
+    if (!tex || !mem_is_committed(tex + R_DATA)) return 0;
     uint32_t levels = MR32(tex + R_LEVELS), faces = MR32(tex + R_FACES), tab = MR32(tex + R_DATA);
-    if (!tab || !levels || index >= levels * faces) return 0;
+    if (!tab || !mem_is_committed(tab) || !levels || index >= levels * faces) return 0;
     uint32_t level = index % levels, size;
     level_layout(MR32(tex + R_FMT), mip(MR32(tex + R_W), level), mip(MR32(tex + R_H), level), pitch, &size);
+    pthread_mutex_lock(&g_com_lock);
+    if (!mem_is_committed(tex + R_DATA) || MR32(tex + R_DATA) != tab || !mem_is_committed(tab + 4u * index)) {
+        pthread_mutex_unlock(&g_com_lock);
+        return 0;
+    }
     if (!MR32(tab + 4u * index)) MR32(tab + 4u * index) = res_alloc(size);
-    return MR32(tab + 4u * index);
+    uint32_t res = MR32(tab + 4u * index);
+    pthread_mutex_unlock(&g_com_lock);
+    return res;
 }
 
 /* Debugging aid: PROSTREET_TEXDUMP=N writes the top level of every texture
@@ -346,8 +354,11 @@ uint32_t com_surf_data(uint32_t surf, uint32_t *w, uint32_t *h, uint32_t *fmt, u
     if (MR32(surf + R_PARENT)) return tex_level(MR32(surf + R_PARENT), MR32(surf + R_INDEX), pitch);
     uint32_t size;
     level_layout(*fmt, *w, *h, pitch, &size);
+    pthread_mutex_lock(&g_com_lock);
     if (!MR32(surf + R_DATA)) MR32(surf + R_DATA) = res_alloc(size);
-    return MR32(surf + R_DATA);
+    uint32_t d = MR32(surf + R_DATA);
+    pthread_mutex_unlock(&g_com_lock);
+    return d;
 }
 uint32_t com_buf_data(uint32_t buf, uint32_t *len, uint32_t *fmt) {
     *len = *fmt = 0;
@@ -423,8 +434,12 @@ void com_dev_surfaces(uint32_t *bb, uint32_t *ds) { *bb = dev_backbuffer(); *ds 
 static void res_free_data(uint32_t iface, uint32_t obj) {
     if (iface == IF_TEX || iface == IF_CUBETEX) {
         uint32_t tab = MR32(obj + R_DATA), n = MR32(obj + R_LEVELS) * MR32(obj + R_FACES);
-        for (uint32_t i = 0; tab && i < n; i++) {
+        for (uint32_t i = 0; tab && mem_is_committed(tab) && i < n; i++) {
             if (MR32(tab + 4u * i)) { gh_free(MR32(tab + 4u * i)); MR32(tab + 4u * i) = 0; }
+        }
+        if (tab && mem_is_committed(tab)) {
+            gh_free(tab);
+            MR32(obj + R_DATA) = 0;
         }
     } else if (MR32(obj + R_DATA)) {
         gh_free(MR32(obj + R_DATA));
@@ -497,14 +512,22 @@ int com_call(CPU *c, uint32_t magic) {
         if (ppv && mem_is_committed(ppv)) MR32(ppv) = COM_A(0);
         r = 0;
     } else if (m == 1) { /* AddRef(this) */
-        r = res_counted(iface) ? ++MR32(COM_A(0) + R_REF) : 1;
+        if (res_counted(iface)) {
+            pthread_mutex_lock(&g_com_lock);
+            r = ++MR32(COM_A(0) + R_REF);
+            pthread_mutex_unlock(&g_com_lock);
+        } else {
+            r = 1;
+        }
     } else if (m == 2) { /* Release(this) */
         r = 0;
         if (res_counted(iface)) {
             uint32_t self = COM_A(0);
+            pthread_mutex_lock(&g_com_lock);
             if (MR32(self + R_REF)) MR32(self + R_REF)--;
             r = MR32(self + R_REF);
             if (!r) res_free_data(iface, self);
+            pthread_mutex_unlock(&g_com_lock);
         }
     } else if (iface == IF_DEV && sw_enabled() && (sw_dev_call(c, nm), 0)) {
     } else if (iface == IF_D3D9) {
@@ -761,8 +784,10 @@ int com_call(CPU *c, uint32_t magic) {
                 data = tex_level(MR32(self + R_PARENT), MR32(self + R_INDEX), &pitch);
             } else {
                 level_layout(fmt, w, h, &pitch, &size);
+                pthread_mutex_lock(&g_com_lock);
                 if (!MR32(self + R_DATA)) MR32(self + R_DATA) = res_alloc(size);
                 data = MR32(self + R_DATA);
+                pthread_mutex_unlock(&g_com_lock);
             }
             fill_locked_rect(COM_A(1), COM_A(2), fmt, data, pitch);
             r = data ? 0 : 0x8876086Cu;
@@ -774,8 +799,10 @@ int com_call(CPU *c, uint32_t magic) {
         if (!strcmp(nm, "Lock")) {
             /* (this, OffsetToLock, SizeToLock, ppbData, Flags) */
             uint32_t offset = COM_A(1), ppb = COM_A(3);
+            pthread_mutex_lock(&g_com_lock);
             if (!MR32(self + R_DATA)) MR32(self + R_DATA) = res_alloc(MR32(self + R_W));
             uint32_t buf = MR32(self + R_DATA);
+            pthread_mutex_unlock(&g_com_lock);
             if (ppb && mem_is_committed(ppb)) MR32(ppb) = buf ? buf + offset : 0;
             r = buf ? 0 : 0x8876086Cu;
         } else if (!strcmp(nm, "GetDesc")) {

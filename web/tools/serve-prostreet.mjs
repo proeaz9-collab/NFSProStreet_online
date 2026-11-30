@@ -39,18 +39,23 @@ function walk(rel, out) {
     }
   } else if (st.isFile()) out.push({ p: rel, s: st.size, m: Math.floor(st.mtimeMs / 1000) });
 }
-const files = [];
-for (const top of ['game', 'artifacts/nfs.exe.unpacked']) walk(top, files);
-if (files.some(f => f.p === 'artifacts/nfs.exe.unpacked')) files.unshift({ p: 'artifacts', d: 1 });
-const listed = new Map(files.filter(f => !f.d).map(f => [f.p, f]));
+function scanData() {
+  const files = [];
+  for (const top of ['game', 'artifacts/nfs.exe.unpacked']) walk(top, files);
+  if (files.some(f => f.p === 'artifacts/nfs.exe.unpacked')) files.unshift({ p: 'artifacts', d: 1 });
+  const listed = new Map(files.filter(f => !f.d).map(f => [f.p, f]));
+  const manifest = JSON.stringify({ files, blocks: { url: '/data/', size: BLOCK, max: 1 } });
+  return { files, listed, manifest };
+}
+let catalog = scanData();
+
 // /seed-manifest, /seed/<path>: a saved profile (savedata.base, as the native runs restore it) that the test page
 // copies into the browser's save folder before the game starts (hostcheck.html?seed)
 const seedFiles = [];
 walk('savedata.base', seedFiles);
 const seeds = new Map(seedFiles.filter(f => !f.d).map(f => [f.p.slice('savedata.base/'.length), f]));
 const seedManifest = JSON.stringify([...seeds.keys()]);
-const manifest = JSON.stringify({ files, blocks: { url: '/data/', size: BLOCK, max: 1 } });
-console.log(`serving ${listed.size} game files from ${ROOT} on http://localhost:${PORT}/`);
+console.log(`serving ${catalog.listed.size} game files from ${ROOT} on http://localhost:${PORT}/`);
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.wasm': 'application/wasm', '.map': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -59,26 +64,50 @@ function head(res, code, type, len, extra = {}) {
     'Cross-Origin-Embedder-Policy': 'require-corp', 'Cross-Origin-Resource-Policy': 'same-origin', 'Cache-Control': 'no-store', ...extra });
 }
 function sendFile(req, res, abs, type, from = 0, to = -1, code = 200, extra = {}) {
-  const size = fs.statSync(abs).size;
+  let size;
+  try {
+    size = fs.statSync(abs).size;
+  } catch {
+    return fail(res, 404);
+  }
   if (to < 0) to = size - 1;
   head(res, code, type, Math.max(0, to - from + 1), extra);
   if (req.method === 'HEAD' || to < from) return res.end();
-  fs.createReadStream(abs, { start: from, end: to }).pipe(res);
+  const stream = fs.createReadStream(abs, { start: from, end: to });
+  stream.on('error', () => fail(res, 500));
+  stream.pipe(res);
 }
 const fail = (res, code) => { head(res, code, 'text/plain', 0); res.end(); };
 
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   const p = decodeURIComponent(u.pathname);
-  if (p === '/prostreet.wasm') return sendFile(req, res, path.join(ROOT, 'out/wasm/prostreet.wasm'), 'application/wasm');
+  if (p === '/prostreet.wasm') {
+    const wasmPath = path.join(ROOT, 'out/wasm/prostreet.wasm');
+    if (!fs.existsSync(wasmPath)) {
+      console.warn(`[serve] 404: ${wasmPath} not found.`);
+      console.warn(`[serve] Build it with scripts/build_wasm.sh or place prostreet.wasm in out/wasm/\n`);
+      head(res, 404, 'text/plain', 0);
+      return res.end(`404: ${wasmPath} not found. Please build it with scripts/build_wasm.sh or provide a wasm binary.`);
+    }
+    return sendFile(req, res, wasmPath, 'application/wasm');
+  }
   if (p === '/seed-manifest') { head(res, 200, 'application/json', Buffer.byteLength(seedManifest)); return res.end(seedManifest); }
   if (p.startsWith('/seed/')) {
     const f = seeds.get(p.slice(6));
     return f ? sendFile(req, res, path.join(ROOT, f.p), 'application/octet-stream') : fail(res, 404);
   }
-  if (p === '/data-manifest') { head(res, 200, 'application/json', Buffer.byteLength(manifest)); return res.end(manifest); }
+  if (p === '/data-manifest') {
+    catalog = scanData();
+    head(res, 200, 'application/json', Buffer.byteLength(catalog.manifest));
+    return res.end(catalog.manifest);
+  }
   if (p.startsWith('/data/')) {
-    const f = listed.get(p.slice(6));
+    let f = catalog.listed.get(p.slice(6));
+    if (!f) {
+      catalog = scanData();
+      f = catalog.listed.get(p.slice(6));
+    }
     if (!f) return fail(res, 404);
     const abs = path.join(ROOT, f.p);
     if (u.searchParams.has('b')) {

@@ -76,8 +76,9 @@ All 251 attributes complete validation cleanly. Secondary asset archives (`L6R_F
 |---|---|---|
 | **Scripted Input** | ✅ Working | DirectInput scripted inputs (`PROSTREET_SCRIPT`) drive menus, car steering, acceleration |
 | **Interactive Input** | 🟡 Next | Wire real physical keyboard and gamepad (evdev / SDL_GameController) |
-| **Menus & Flow** | ✅ Working | Title screen, profile creation dialog, main menu, Race Day event selection |
-| **Race Engine** | ✅ Working | Transitions to game flow 6 (racing), car physics simulation active |
+| **Menus & Flow** | ✅ Working | Title screen, profile creation dialog, main menu, Race Day event selection, and post-race menus (FeEventMatchup, FePostRaceRewards, FEHubOnline) |
+| **Race Engine & Multi-Race** | ✅ Working | Transitions to game flow 6 (racing), car physics simulation active, multi-race loading across events (Grip, Sector Shootout, Time Attack) with TrackStreamer pool fixes and bounded memory |
+| **Career Persistence** | ✅ Working | OPFS/savefs profile and career save persistence (ALIAS_PLAYER, CAREER_01: prize money, car damage repair, career progression) across reloads |
 | **Audio** | ❌ Not started | EA's proprietary AEMS modules in sound data need lifting or HLE replacement |
 
 | Task | File(s) | Details |
