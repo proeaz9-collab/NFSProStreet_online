@@ -236,6 +236,10 @@ static uint32_t __stdcall vb_AddRef(struct IDirect3DVertexBuffer9* self) {
 
 static uint32_t __stdcall vb_Release(struct IDirect3DVertexBuffer9* self) {
     VertexBufferImpl* impl = (VertexBufferImpl*)self;
+    if (impl->base.refcount == 1 && impl->data) {
+        free(impl->data);
+        impl->data = NULL;
+    }
     return ref_release(impl);
 }
 
@@ -353,6 +357,10 @@ static uint32_t __stdcall ib_AddRef(struct IDirect3DIndexBuffer9* self) {
 
 static uint32_t __stdcall ib_Release(struct IDirect3DIndexBuffer9* self) {
     IndexBufferImpl* impl = (IndexBufferImpl*)self;
+    if (impl->base.refcount == 1 && impl->data) {
+        free(impl->data);
+        impl->data = NULL;
+    }
     return ref_release(impl);
 }
 

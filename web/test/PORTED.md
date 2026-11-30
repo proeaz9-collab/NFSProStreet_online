@@ -24,6 +24,7 @@ or roam features.
 |------|--------|
 | cpu-semantics.test.mjs | Synthetic CPU shader semantics checks for `cmp`/`lrp`; no NFSU2 counterpart |
 | docs-inventory.test.mjs | Guards debug-note links and this test inventory against drift |
+| career-persistence.test.mjs | Tests OPFS save directory, career progression, prize money, and car repair persistence across browser reloads |
 
 ## Deliberately excluded files
 

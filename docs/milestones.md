@@ -29,6 +29,8 @@
 | **F4** Game systems: menu | same script, `PROSTREET_SCRIPT_LOG=1` | `script: frame N: FeMainMenu.fng has control`, then `FERaceDayHubMap.fng`, `Car_Select.fng`, `FEHubOnline.fng` | **Pass** (native) | ProStreet |
 | **F5** Game systems: race | same script | `script: frame N: game flow 6`, then `dump` writes the race frame (`swrast: frame N: 986 draws ...`, with `PROSTREET_FRAMEDUMP=999999`) | **Pass** (native, into one race) | ProStreet |
 | **F6** Shader corpus | `node web/tools/shader-check.mjs --from /tmp/opencode/ps-dump --query '&all2d' --timeout 1200000` | `SHADERCHECK json: adapter google swiftshader, modules 593, vs 298, ps 256, psCube 39, compileErrors 0, warnings 0, pipelines 1183, pipelineErrors 0, pull cases 3328 exact 3328 maxUlp 0 bad 0, ok true, PASS and exit 0` (committed ed05b5d and 3e7682d) | **Pass** | ProStreet |
+| **F7** Multi-race & post-race flow | `bash tests/build_runtime_lifecycle_test.sh` | Suite 5: Post-race transition (`FeEventMatchup.fng` -> `FePostRaceRewards.fng` -> `FEHubOnline.fng`), TrackStreamer pool fixes, and 3-race track load/unload geometry & texture memory bounding | **Pass** | ProStreet |
+| **F8** Career persistence | `node web/tools/unit-tests.mjs` & Suite 5 | Career save path resolution (`SHGetFolderPathA` -> `/savedata/NFS ProStreet/`), prize money, car damage repair, and event flags persistence across browser reloads via OPFS | **Pass** | ProStreet |
 
 **REP/ENDREP lowered to WGSL for loop:** The ps emitter now emits a real for loop for ps_3_0 pixel shaders (ps_3_0_066/067/068). The gap is closed — these shaders pass naga validation. See commit 5b77bf2 for the emitter change.
 
