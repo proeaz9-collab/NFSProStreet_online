@@ -894,14 +894,15 @@
   </footer>
 
   <script>
-    // Wire R2 endpoint if provided via ?r2= or localStorage
+    // Wire R2 endpoint: checks embedded default, localStorage, or ?r2=
     (() => {
+      const DEFAULT_R2_URL = '__R2_PUBLIC_URL__';
       const q = new URLSearchParams(window.location.search);
       const r2Query = q.get('r2');
       if (r2Query) {
         localStorage.setItem('ps_r2_endpoint', r2Query.replace(/\/+$/, ''));
       }
-      const r2Base = localStorage.getItem('ps_r2_endpoint');
+      const r2Base = localStorage.getItem('ps_r2_endpoint') || (DEFAULT_R2_URL.startsWith('http') ? DEFAULT_R2_URL : '');
       if (r2Base) {
         document.querySelectorAll('a[href*="test/hostcheck.html"]').forEach(btn => {
           try {

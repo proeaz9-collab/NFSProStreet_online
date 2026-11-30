@@ -55,8 +55,13 @@ fs.mkdirSync(DIST, { recursive: true });
 // the start page (its script and stylesheet are main.js / main.css), and its files as they are (src/static: the
 // app's manifest and icons, for installing it on a phone's home screen or as a desktop app)
 if (fs.existsSync('welcome.html')) {
-  fs.copyFileSync('welcome.html', path.join(DIST, 'welcome.html'));
-  fs.copyFileSync('welcome.html', path.join(DIST, 'index.html'));
+  let welcomeHtml = fs.readFileSync('welcome.html', 'utf8');
+  if (process.env.R2_PUBLIC_URL) {
+    const r2 = process.env.R2_PUBLIC_URL.replace(/\/+$/, '');
+    welcomeHtml = welcomeHtml.replaceAll('__R2_PUBLIC_URL__', r2);
+  }
+  fs.writeFileSync(path.join(DIST, 'welcome.html'), welcomeHtml, 'utf8');
+  fs.writeFileSync(path.join(DIST, 'index.html'), welcomeHtml, 'utf8');
 } else {
   fs.copyFileSync('index.html', path.join(DIST, 'index.html'));
 }
