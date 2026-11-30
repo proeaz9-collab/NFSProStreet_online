@@ -335,196 +335,169 @@
         letter-spacing: -0.02em;
       }
 
-      /* ==== individual tab placeholder content (based on nfsu2.xyz) ==== */
-      #tab-play h3 {
+      /* ==== tab content ==== */
+      .tab-content {
+        background: linear-gradient(180deg, rgba(18,18,22,0.82), rgba(10,10,12,0.74));
+        backdrop-filter: blur(4px);
+      }
+      .tab-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+      }
+      .tab-kicker {
+        margin: 0 0 8px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
         color: var(--red-hot);
       }
-      #tab-play p {
+      .tab-content h3 {
         margin: 0;
+        font: 900 clamp(28px, 4vw, 40px)/0.92 "Arial Black", Impact, sans-serif;
+        text-transform: uppercase;
+        font-style: italic;
+        letter-spacing: -0.03em;
         color: var(--text);
       }
-      #tab-play p:first-child {
-        font-size: 16px;
-        font-weight: 700;
-        color: var(--muted);
-        margin-bottom: 12px;
+      .tab-lead {
+        margin: 10px 0 0;
+        max-width: 62ch;
+        color: #c8ced5;
+        font-size: 15px;
       }
-      #tab-play p span {
+      .tab-badge {
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #fff;
+        background: rgba(225,6,0,0.14);
+        border: 1px solid rgba(255,59,48,0.35);
+        white-space: nowrap;
+      }
+      .tab-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .tab-box {
+        padding: 18px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.08);
+      }
+      .tab-box.full { grid-column: 1 / -1; }
+      .tab-box-title {
+        margin: 0 0 14px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #dbe2ea;
+      }
+      .tab-statline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .tab-stat {
+        min-width: 110px;
+        padding: 12px 14px;
+        background: rgba(0,0,0,0.22);
+        border: 1px solid rgba(255,255,255,0.07);
+      }
+      .tab-stat strong {
+        display: block;
+        font: 900 24px/1 "Arial Black", Impact, sans-serif;
+        font-style: italic;
+        color: var(--text);
+      }
+      .tab-stat span {
+        display: block;
+        margin-top: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .setting-row, .control-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 11px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.07);
+      }
+      .setting-row:last-child, .control-row:last-child { border-bottom: 0; padding-bottom: 0; }
+      .setting-key, .control-key { color: #dce2e8; font-size: 14px; }
+      .setting-val {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-align: right;
+      }
+      .control-key {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
         color: var(--accent-soft);
       }
-      #tab-play .status {
-        color: var(--muted);
-        font-size: 14px;
-      }
-      #tab-play .players {
-        font-size: 13px;
-        color: var(--muted);
-      }
-      #tab-play .menu {
+      .control-val { color: #dce2e8; font-size: 14px; text-align: right; }
+      .tab-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
         margin-top: 16px;
       }
-      #tab-play .menu a {
-        color: var(--muted);
-        text-decoration: none;
-      }
-      #tab-play .menu a:hover {
-        color: var(--text);
-      }
-
-      #tab-saves h3 {
-        color: var(--muted);
-      }
-      #tab-saves p {
-        margin: 8px 0;
-      }
-      #tab-saves .saves-list {
-        font-family: monospace;
-        font-size: 13px;
-      }
-      #tab-saves .new-delete {
-        margin-top: 12px;
-      }
-      #tab-saves .new-delete a {
-        color: var(--muted);
-        text-decoration: none;
-      }
-      #tab-saves .new-delete a:hover {
-        color: var(--text);
-      }
-
-      #tab-online h3 {
-        color: var(--accent-soft);
-      }
-      #tab-online p {
-        margin: 8px 0;
-      }
-      #tab-online .online-status {
-        font-size: 14px;
-        color: var(--muted);
-      }
-      #tab-online .players {
-        font-size: 13px;
-        color: var(--muted);
-        margin-top: 8px;
-      }
-
-      #tab-friends h3 {
-        color: var(--silver);
-      }
-      #tab-friends p {
-        margin: 8px 0;
-      }
-      #tab-friends .discord-link {
-        color: var(--muted);
-        font-weight: 700;
-      }
-      #tab-friends .discord-link:hover {
-        color: var(--text);
-      }
-
-      #tab-crews h3 {
-        color: var(--muted);
-      }
-      #tab-crews p {
-        margin: 8px 0;
-      }
-      #tab-crews .crew-info {
-        font-size: 13px;
-      }
-
-      #tab-music h3 {
-        color: var(--muted);
-      }
-      #tab-music p {
-        margin: 8px 0;
-      }
-      #tab-music .playlist {
-        font-size: 13px;
-        color: var(--muted);
-      }
-      #tab-music .shuffle {
-        margin-top: 8px;
-      }
-      #tab-music .shuffle a {
-        color: var(--accent-soft);
-        text-decoration: none;
-      }
-      #tab-music .shuffle a:hover {
-        color: var(--accent-soft);
-      }
-
-      #tab-graphics h3 {
-        color: var(--accent-soft);
-      }
-      #tab-graphics p {
-        margin: 8px 0;
-      }
-      #tab-graphics .graphics-options {
-        font-size: 13px;
-      }
-
-      #tab-game h3 {
-        color: var(--red-hot);
-      }
-      #tab-game p {
-        margin: 8px 0;
-      }
-      #tab-game .game-section {
-        margin-top: 12px;
-      }
-      #tab-game .controls {
-        font-size: 13px;
-      }
-      #tab-game .quit {
-        color: var(--muted);
-        margin-top: 12px;
-        display: block;
-      }
-
-      #tab-mods h3 {
-        color: var(--muted);
-      }
-      #tab-mods p {
-        margin: 8px 0;
-      }
-      #tab-mods .mod-list {
-        font-size: 13px;
-        color: var(--muted);
-      }
-
-      #tab-controls h3 {
-        color: var(--red-hot);
-      }
-      #tab-controls p {
-        margin: 8px 0;
-      }
-      #tab-controls .control-scheme {
-        font-family: monospace;
+      .tab-action {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 14px;
         font-size: 12px;
-      }
-      #tab-controls .control-scheme span {
-        color: var(--accent-soft);
-      }
-
-      #tab-about h3 {
-        color: var(--muted);
-      }
-      #tab-about p {
-        margin: 8px 0;
-      }
-      #tab-about .changelog {
-        font-size: 13px;
-        color: var(--muted);
-      }
-      #tab-about .report-issue {
-        margin-top: 12px;
-      }
-      #tab-about .report-issue a {
-        color: var(--muted);
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
         text-decoration: none;
-      }
-      #tab-about .report-issue a:hover {
         color: var(--text);
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.12);
+      }
+      .tab-action:hover, .tab-action:focus-visible {
+        background: rgba(225,6,0,0.14);
+        border-color: rgba(255,59,48,0.35);
+        color: #fff;
+      }
+      .tab-action.primary {
+        background: rgba(225,6,0,0.16);
+        border-color: rgba(255,59,48,0.35);
+      }
+      .tab-note {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .tab-empty {
+        padding: 18px;
+        color: var(--muted);
+        font-size: 14px;
+        background: rgba(0,0,0,0.18);
+        border: 1px dashed rgba(255,255,255,0.14);
+      }
+      @media (max-width: 700px) {
+        .tab-head { flex-direction: column; align-items: stretch; }
+        .tab-grid { grid-template-columns: 1fr; }
       }
 
       .btn-primary {
@@ -1266,346 +1239,263 @@
               <a class="tab-link" data-tab="controls">Controls</a>
               <a class="tab-link" data-tab="about">About</a>
             </div>
-            <div class="tab-content active" id="tab-play">
-              <h3>Play</h3>
-              <p class="status">Ready to launch.</p>
-              <p>
-                Jump into the browser build and start racing. Your progress can
-                be saved in the browser.
-              </p>
-              <p class="players" style="margin-top: 12px">
-                <strong style="color: var(--text)">Playing now</strong><br />–
-                in total &nbsp;·&nbsp; – in free roam &nbsp;·&nbsp; – online
-              </p>
-              <div
-                class="menu"
-                style="
-                  margin-top: 16px;
-                  display: flex;
-                  gap: 14px;
-                  flex-wrap: wrap;
-                "
-              >
-                <a href="./index.html">Launch Game</a>
-                <a href="#settings" data-tab="saves" class="tab-jump">Saves</a>
-                <a href="#settings" data-tab="controls" class="tab-jump"
-                  >Controls</a
-                >
+                        <div class="tab-content active" id="tab-play">
+              <div class="tab-head">
+                <div>
+                  <p class="tab-kicker">Browser Session</p>
+                  <h3>Play</h3>
+                  <p class="tab-lead">Launch the ProStreet browser build, jump back into your save, and get on track.</p>
+                </div>
+                <span class="tab-badge">Ready</span>
+              </div>
+              <div class="tab-grid">
+                <div class="tab-box">
+                  <p class="tab-box-title">Session</p>
+                  <div class="tab-statline">
+                    <div class="tab-stat"><strong>--</strong><span>In Total</span></div>
+                    <div class="tab-stat"><strong>--</strong><span>Free Roam</span></div>
+                    <div class="tab-stat"><strong>--</strong><span>Online</span></div>
+                  </div>
+                </div>
+                <div class="tab-box">
+                  <p class="tab-box-title">Quick Actions</p>
+                  <p class="tab-note">Open the game, manage saves, or check your controls before launching.</p>
+                  <div class="tab-actions">
+                    <a class="tab-action primary" href="./index.html">Launch Game</a>
+                    <a class="tab-action tab-jump" href="#settings" data-tab="saves">Saves</a>
+                    <a class="tab-action tab-jump" href="#settings" data-tab="controls">Controls</a>
+                  </div>
+                </div>
               </div>
             </div>
 
             <div class="tab-content" id="tab-saves">
-              <h3>Saves</h3>
-              <p>
-                Manage your save data. Saves are stored locally in your browser.
-              </p>
-              <div
-                class="saves-list"
-                style="
-                  margin-top: 12px;
-                  padding: 14px;
-                  background: rgba(255, 255, 255, 0.03);
-                  border: 1px solid rgba(255, 255, 255, 0.08);
-                "
-              >
-                <p style="margin: 0; color: var(--muted)">
-                  No save data found yet.
-                </p>
+              <div class="tab-head">
+                <div>
+                  <p class="tab-kicker">Local Data</p>
+                  <h3>Saves</h3>
+                  <p class="tab-lead">Manage browser save data. Import, export, or clear your local progress.</p>
+                </div>
+                <span class="tab-badge">Browser Storage</span>
               </div>
-              <div
-                class="new-delete"
-                style="
-                  margin-top: 12px;
-                  display: flex;
-                  gap: 14px;
-                  flex-wrap: wrap;
-                "
-              >
-                <a href="#" onclick="return false;">Import save</a>
-                <a href="#" onclick="return false;">Export save</a>
-                <a href="#" onclick="return false;">Delete save</a>
+              <div class="tab-grid">
+                <div class="tab-box full">
+                  <p class="tab-box-title">Save Slots</p>
+                  <div class="tab-empty">No save data found yet.</div>
+                  <div class="tab-actions">
+                    <a class="tab-action" href="#" onclick="return false;">Import Save</a>
+                    <a class="tab-action" href="#" onclick="return false;">Export Save</a>
+                    <a class="tab-action" href="#" onclick="return false;">Delete Save</a>
+                  </div>
+                </div>
               </div>
             </div>
 
             <div class="tab-content" id="tab-online">
-              <h3>Online</h3>
-              <p class="online-status">
-                Online features are experimental and may change as development
-                continues.
-              </p>
-              <p class="players" style="margin-top: 12px">
-                <strong style="color: var(--text)">Players online</strong
-                ><br />– in total &nbsp;·&nbsp; – in lobbies &nbsp;·&nbsp; –
-                racing
-              </p>
-              <p style="margin-top: 12px">
-                Join races, check lobbies, and play with others when multiplayer
-                support is available.
-              </p>
+              <div class="tab-head">
+                <div>
+                  <p class="tab-kicker">Multiplayer</p>
+                  <h3>Online</h3>
+                  <p class="tab-lead">Online features are experimental and may change as development continues.</p>
+                </div>
+                <span class="tab-badge">Experimental</span>
+              </div>
+              <div class="tab-grid">
+                <div class="tab-box">
+                  <p class="tab-box-title">Players</p>
+                  <div class="tab-statline">
+                    <div class="tab-stat"><strong>--</strong><span>Total</span></div>
+                    <div class="tab-stat"><strong>--</strong><span>Lobbies</span></div>
+                    <div class="tab-stat"><strong>--</strong><span>Racing</span></div>
+                  </div>
+                </div>
+                <div class="tab-box">
+                  <p class="tab-box-title">Status</p>
+                  <p class="tab-note">Join races, check lobbies, and play with others when multiplayer support is available.</p>
+                </div>
+              </div>
             </div>
 
             <div class="tab-content" id="tab-friends">
-              <h3>Friends</h3>
-              <p>
-                Add friends and keep track of who’s online. Social features will
-                be added as the project evolves.
-              </p>
-              <p style="margin-top: 12px">
-                <a class="discord-link" href="#" onclick="return false;"
-                  >Community / Discord (coming soon)</a
-                >
-              </p>
-              <div
-                style="
-                  margin-top: 12px;
-                  padding: 14px;
-                  background: rgba(255, 255, 255, 0.03);
-                  border: 1px solid rgba(255, 255, 255, 0.08);
-                "
-              >
-                <p style="margin: 0; color: var(--muted)">
-                  No friends added yet.
-                </p>
+              <div class="tab-head">
+                <div>
+                  <p class="tab-kicker">Social</p>
+                  <h3>Friends</h3>
+                  <p class="tab-lead">Keep track of friends and community links as social features come online.</p>
+                </div>
+                <span class="tab-badge">Coming Soon</span>
+              </div>
+              <div class="tab-grid">
+                <div class="tab-box">
+                  <p class="tab-box-title">Community</p>
+                  <p class="tab-note">Discord/community link placeholder. Add your real invite when ready.</p>
+                  <div class="tab-actions">
+                    <a class="tab-action" href="#" onclick="return false;">Join Community</a>
+                  </div>
+                </div>
+                <div class="tab-box">
+                  <p class="tab-box-title">Friend List</p>
+                  <div class="tab-empty">No friends added yet.</div>
+                </div>
               </div>
             </div>
 
             <div class="tab-content" id="tab-crews">
-              <h3>Crews</h3>
-              <p>
-                Create or join a crew to race together and represent your team.
-              </p>
-              <div
-                class="crew-info"
-                style="
-                  margin-top: 12px;
-                  padding: 14px;
-                  background: rgba(255, 255, 255, 0.03);
-                  border: 1px solid rgba(255, 255, 255, 0.08);
-                "
-              >
-                <p style="margin: 0; color: var(--muted)">
-                  You’re not in a crew yet.
-                </p>
+              <div class="tab-head">
+                <div>
+                  <p class="tab-kicker">Team Up</p>
+                  <h3>Crews</h3>
+                  <p class="tab-lead">Create or join a crew to race together and represent your team.</p>
+                </div>
+                <span class="tab-badge">Coming Soon</span>
+              </div>
+              <div class="tab-grid">
+                <div class="tab-box full">
+                  <p class="tab-box-title">Your Crew</p>
+                  <div class="tab-empty">You’re not in a crew yet.</div>
+                  <div class="tab-actions">
+                    <a class="tab-action" href="#" onclick="return false;">Create Crew</a>
+                    <a class="tab-action" href="#" onclick="return false;">Join Crew</a>
+                  </div>
+                </div>
               </div>
             </div>
 
             <div class="tab-content" id="tab-music">
-              <h3>Music</h3>
-              <p>Control the in-game soundtrack and audio experience.</p>
-              <div
-                class="playlist"
-                style="
-                  margin-top: 12px;
-                  padding: 14px;
-                  background: rgba(255, 255, 255, 0.03);
-                  border: 1px solid rgba(255, 255, 255, 0.08);
-                "
-              >
-                <p
-                  style="margin: 0 0 8px; color: var(--text); font-weight: 700"
-                >
-                  Playlist
-                </p>
-                <p style="margin: 0; color: var(--muted)">
-                  Default game soundtrack
-                </p>
+              <div class="tab-head">
+                <div>
+                  <p class="tab-kicker">Soundtrack</p>
+                  <h3>Music</h3>
+                  <p class="tab-lead">Control the in-game soundtrack and audio experience.</p>
+                </div>
+                <span class="tab-badge">Audio</span>
               </div>
-              <p class="shuffle" style="margin-top: 12px">
-                <a href="#" onclick="return false;">Shuffle</a> &nbsp;·&nbsp;
-                <a href="#" onclick="return false;">Next</a> &nbsp;·&nbsp;
-                <a href="#" onclick="return false;">Previous</a>
-              </p>
+              <div class="tab-grid">
+                <div class="tab-box">
+                  <p class="tab-box-title">Now Playing</p>
+                  <p class="tab-note" style="color:var(--text); font-weight:700;">Default game soundtrack</p>
+                  <p class="tab-note" style="margin-top:8px;">Playlist controls will be wired when audio UI is connected.</p>
+                </div>
+                <div class="tab-box">
+                  <p class="tab-box-title">Controls</p>
+                  <div class="tab-actions">
+                    <a class="tab-action" href="#" onclick="return false;">Previous</a>
+                    <a class="tab-action primary" href="#" onclick="return false;">Shuffle</a>
+                    <a class="tab-action" href="#" onclick="return false;">Next</a>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div class="tab-content" id="tab-graphics">
-              <h3>Graphics</h3>
-              <p>Tune visual quality for your device and browser.</p>
-              <div
-                class="graphics-options"
-                style="margin-top: 12px; display: grid; gap: 10px"
-              >
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    gap: 12px;
-                    padding: 10px 0;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-                  "
-                >
-                  <span>Renderer</span
-                  ><span style="color: var(--muted)">WebGPU</span>
+              <div class="tab-head">
+                <div>
+                  <p class="tab-kicker">Visuals</p>
+                  <h3>Graphics</h3>
+                  <p class="tab-lead">Tune visual quality for your device and browser.</p>
                 </div>
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    gap: 12px;
-                    padding: 10px 0;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-                  "
-                >
-                  <span>Resolution</span
-                  ><span style="color: var(--muted)">Auto</span>
-                </div>
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    gap: 12px;
-                    padding: 10px 0;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-                  "
-                >
-                  <span>Fullscreen</span
-                  ><span style="color: var(--muted)">Supported</span>
-                </div>
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    gap: 12px;
-                    padding: 10px 0;
-                  "
-                >
-                  <span>Performance</span
-                  ><span style="color: var(--muted)">Depends on device</span>
+                <span class="tab-badge">WebGPU</span>
+              </div>
+              <div class="tab-grid">
+                <div class="tab-box full">
+                  <p class="tab-box-title">Display Settings</p>
+                  <div class="setting-row"><span class="setting-key">Renderer</span><span class="setting-val">WebGPU</span></div>
+                  <div class="setting-row"><span class="setting-key">Resolution</span><span class="setting-val">Auto</span></div>
+                  <div class="setting-row"><span class="setting-key">Fullscreen</span><span class="setting-val">Supported</span></div>
+                  <div class="setting-row"><span class="setting-key">Performance</span><span class="setting-val">Device Dependent</span></div>
                 </div>
               </div>
             </div>
 
             <div class="tab-content" id="tab-game">
-              <h3>Game</h3>
-              <p>General game settings and session controls.</p>
-              <div
-                class="game-section"
-                style="margin-top: 12px; display: grid; gap: 10px"
-              >
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    gap: 12px;
-                    padding: 10px 0;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-                  "
-                >
-                  <span>Difficulty</span
-                  ><span style="color: var(--muted)">Normal</span>
+              <div class="tab-head">
+                <div>
+                  <p class="tab-kicker">Gameplay</p>
+                  <h3>Game</h3>
+                  <p class="tab-lead">General game settings and session controls.</p>
                 </div>
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    gap: 12px;
-                    padding: 10px 0;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-                  "
-                >
-                  <span>Camera</span
-                  ><span style="color: var(--muted)">Default</span>
+                <span class="tab-badge">Settings</span>
+              </div>
+              <div class="tab-grid">
+                <div class="tab-box">
+                  <p class="tab-box-title">Options</p>
+                  <div class="setting-row"><span class="setting-key">Difficulty</span><span class="setting-val">Normal</span></div>
+                  <div class="setting-row"><span class="setting-key">Camera</span><span class="setting-val">Default</span></div>
+                  <div class="setting-row"><span class="setting-key">HUD</span><span class="setting-val">On</span></div>
                 </div>
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    gap: 12px;
-                    padding: 10px 0;
-                  "
-                >
-                  <span>HUD</span><span style="color: var(--muted)">On</span>
+                <div class="tab-box">
+                  <p class="tab-box-title">Session</p>
+                  <p class="tab-note">Session controls can be wired here when the runtime exposes them.</p>
+                  <div class="tab-actions">
+                    <a class="tab-action" href="#" onclick="return false;">Quit Game</a>
+                  </div>
                 </div>
               </div>
-              <a
-                class="quit"
-                href="#"
-                onclick="return false;"
-                style="margin-top: 16px"
-                >Quit game</a
-              >
             </div>
 
             <div class="tab-content" id="tab-mods">
-              <h3>Mods</h3>
-              <p>
-                Mod support is planned/experimental. Check back as the project
-                grows.
-              </p>
-              <div
-                class="mod-list"
-                style="
-                  margin-top: 12px;
-                  padding: 14px;
-                  background: rgba(255, 255, 255, 0.03);
-                  border: 1px solid rgba(255, 255, 255, 0.08);
-                "
-              >
-                <p style="margin: 0; color: var(--muted)">No mods installed.</p>
+              <div class="tab-head">
+                <div>
+                  <p class="tab-kicker">Customization</p>
+                  <h3>Mods</h3>
+                  <p class="tab-lead">Mod support is planned/experimental. Check back as the project grows.</p>
+                </div>
+                <span class="tab-badge">Planned</span>
+              </div>
+              <div class="tab-grid">
+                <div class="tab-box full">
+                  <p class="tab-box-title">Installed Mods</p>
+                  <div class="tab-empty">No mods installed.</div>
+                </div>
               </div>
             </div>
 
             <div class="tab-content" id="tab-controls">
-              <h3>Controls</h3>
-              <p>
-                Keyboard, mouse, and gamepad support depend on the browser build
-                and your device.
-              </p>
-              <div
-                class="control-scheme"
-                style="
-                  margin-top: 12px;
-                  padding: 14px;
-                  background: rgba(255, 255, 255, 0.03);
-                  border: 1px solid rgba(255, 255, 255, 0.08);
-                  display: grid;
-                  gap: 8px;
-                "
-              >
+              <div class="tab-head">
                 <div>
-                  <span style="color: var(--accent-soft)">Steer</span> — A / D
-                  or Arrow Keys
+                  <p class="tab-kicker">Input</p>
+                  <h3>Controls</h3>
+                  <p class="tab-lead">Keyboard, mouse, and gamepad support depend on the browser build and your device.</p>
                 </div>
-                <div>
-                  <span style="color: var(--accent-soft)"
-                    >Throttle / Brake</span
-                  >
-                  — W / S or Arrow Keys
-                </div>
-                <div>
-                  <span style="color: var(--accent-soft)">Handbrake</span> —
-                  Space
-                </div>
-                <div>
-                  <span style="color: var(--accent-soft)">Nitrous</span> — Shift
-                </div>
-                <div>
-                  <span style="color: var(--accent-soft)">Pause / Menu</span> —
-                  Esc
+                <span class="tab-badge">Keyboard</span>
+              </div>
+              <div class="tab-grid">
+                <div class="tab-box full">
+                  <p class="tab-box-title">Default Bindings</p>
+                  <div class="control-row"><span class="control-key">Steer</span><span class="control-val">A / D or Arrow Keys</span></div>
+                  <div class="control-row"><span class="control-key">Throttle / Brake</span><span class="control-val">W / S or Arrow Keys</span></div>
+                  <div class="control-row"><span class="control-key">Handbrake</span><span class="control-val">Space</span></div>
+                  <div class="control-row"><span class="control-key">Nitrous</span><span class="control-val">Shift</span></div>
+                  <div class="control-row"><span class="control-key">Pause / Menu</span><span class="control-val">Esc</span></div>
                 </div>
               </div>
             </div>
 
             <div class="tab-content" id="tab-about">
-              <h3>About</h3>
-              <p>
-                ProStreet Reborn is an experimental fan project bringing Need
-                for Speed: ProStreet to the browser.
-              </p>
-              <p class="changelog" style="margin-top: 12px">
-                <strong style="color: var(--text)">Status:</strong> Work in
-                progress. Features and compatibility may change.
-              </p>
-              <p style="margin-top: 12px">
-                This project is not affiliated with or endorsed by Electronic
-                Arts. No game assets are distributed.
-              </p>
-              <div class="report-issue" style="margin-top: 14px">
-                <a
-                  href="https://github.com/uvindusl/NFSProStreet_online/issues"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >Report an issue on GitHub</a
-                >
+              <div class="tab-head">
+                <div>
+                  <p class="tab-kicker">Project</p>
+                  <h3>About</h3>
+                  <p class="tab-lead">ProStreet Reborn is an experimental fan project bringing Need for Speed: ProStreet to the browser.</p>
+                </div>
+                <span class="tab-badge">Fan Project</span>
+              </div>
+              <div class="tab-grid">
+                <div class="tab-box">
+                  <p class="tab-box-title">Status</p>
+                  <p class="tab-note">Work in progress. Features and compatibility may change as development continues.</p>
+                </div>
+                <div class="tab-box">
+                  <p class="tab-box-title">Legal</p>
+                  <p class="tab-note">Not affiliated with or endorsed by Electronic Arts. No game assets are distributed.</p>
+                </div>
+                <div class="tab-box full">
+                  <p class="tab-box-title">Links</p>
+                  <div class="tab-actions">
+                    <a class="tab-action primary" href="https://github.com/uvindusl/NFSProStreet_online" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a class="tab-action" href="https://github.com/uvindusl/NFSProStreet_online/issues" target="_blank" rel="noopener noreferrer">Report Issue</a>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
