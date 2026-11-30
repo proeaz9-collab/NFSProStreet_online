@@ -55,15 +55,19 @@ async function preload(url: string, name: string) {
 }
 const env0: Record<string, string> = {};
 if (q.get('reg')) { await preload(q.get('reg')!, 'registry.txt'); env0.NFSU2_REGFILE = '/save/registry.txt'; }
-// ?script=/tests/scripts/x.txt: an autotest input script, copied into the save dir
+// ?script=/tests/scripts/x.txt or script string: an autotest input script
 const env: Record<string, string> = env0;
 const script = q.get('script');
 if (script) {
-  const txt = await (await fetch(script, { cache: 'no-store' })).text();
+  let txt = script;
+  if (script.startsWith('/') || script.startsWith('./') || script.startsWith('http')) {
+    txt = await (await fetch(script, { cache: 'no-store' })).text();
+  }
   const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(saveDir, { create: true });
   const w = await (await dir.getFileHandle('autotest-script.txt', { create: true })).createWritable();
   await w.write(txt); await w.close();
-  env.NFSU2_INPUT_SCRIPT = '/save/autotest-script.txt';
+  env.PROSTREET_SCRIPT = txt.trim();
+  env.PROSTREET_SCRIPT_LOG = '1';
 }
 const allEnv: Record<string, string> = { HOME: '/save', NFSU2_DATA: '/data', ...env, ...Object.fromEntries(q.getAll('env').map(e => [e.slice(0, e.indexOf('=')), e.slice(e.indexOf('=') + 1)])) };
 
@@ -153,19 +157,51 @@ async function importSave(saveDirName: string, file: File) {
   }
 }
 
+async function seedTestCareerSave(saveDirName: string) {
+  try {
+    const root = await navigator.storage.getDirectory();
+    const dir = await root.getDirectoryHandle(saveDirName, { create: true });
+    
+    // 1. Alias Profile (PLAYER)
+    const aliasBuf = new Uint8Array(128);
+    const enc = new TextEncoder();
+    aliasBuf.set(enc.encode('PLAYER'), 0);
+    const viewAlias = new DataView(aliasBuf.buffer);
+    viewAlias.setUint32(32, 1, true); // autosave enabled
+    await writeOpfsFile(dir, 'NFS ProStreet/ALIAS_PLAYER', aliasBuf);
+
+    // 2. Career Progression (3 races complete, $40,000, 0 damage, 18,500 style points)
+    const careerBuf = new Uint8Array(256);
+    const viewCareer = new DataView(careerBuf.buffer);
+    viewCareer.setUint32(0, 0x50534156, true); // 'PSAV'
+    viewCareer.setUint32(4, 1, true);          // version
+    viewCareer.setUint32(8, 40000, true);      // $40,000 prize money
+    viewCareer.setUint32(12, 7, true);         // 3 events complete (Grip, Sector Shootout, Time Attack)
+    viewCareer.setUint32(16, 0, true);         // 0 damage points
+    viewCareer.setUint32(20, 18500, true);     // 18,500 style points
+    await writeOpfsFile(dir, 'NFS ProStreet/CAREER_01', careerBuf);
+
+    alert(`Test Career Save seeded successfully!\nProfile: PLAYER\nBank: $40,000\nEvents Completed: 3\nReloading to load career in game...`);
+    location.reload();
+  } catch (err) {
+    alert(`Failed to seed test save: ${err}`);
+  }
+}
+
 function setupSaveUI(saveDirName: string) {
   const bar = document.createElement('div');
   bar.id = 'prostreet-save-bar';
-  bar.style.cssText = 'position:fixed;top:10px;right:10px;z-index:99999;display:flex;gap:8px;align-items:center;background:rgba(18,18,22,0.92);border:1px solid rgba(255,255,255,0.18);padding:6px 12px;border-radius:8px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;color:#e0e0e0;box-shadow:0 4px 16px rgba(0,0,0,0.5);backdrop-filter:blur(8px);';
+  bar.style.cssText = 'position:fixed;top:10px;right:10px;z-index:99999;display:flex;gap:6px;align-items:center;background:rgba(18,18,22,0.94);border:1px solid rgba(255,255,255,0.2);padding:6px 12px;border-radius:8px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;color:#e0e0e0;box-shadow:0 4px 16px rgba(0,0,0,0.6);backdrop-filter:blur(8px);';
 
   const title = document.createElement('span');
   title.style.fontWeight = 'bold';
   title.style.color = '#ff4455';
-  title.textContent = '💾 Saves:';
+  title.textContent = '💾 Saves & Auto-Test:';
 
   const btnExport = document.createElement('button');
-  btnExport.textContent = '⬇ Export Save';
-  btnExport.style.cssText = 'background:#2c2d35;color:#fff;border:1px solid #555;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px;';
+  btnExport.textContent = '⬇ Export';
+  btnExport.title = 'Download save files as .zip';
+  btnExport.style.cssText = 'background:#2c2d35;color:#fff;border:1px solid #555;padding:4px 7px;border-radius:4px;cursor:pointer;font-size:11px;';
   btnExport.onclick = () => exportSave(saveDirName);
 
   const fileInput = document.createElement('input');
@@ -179,9 +215,42 @@ function setupSaveUI(saveDirName: string) {
   };
 
   const btnImport = document.createElement('button');
-  btnImport.textContent = '⬆ Import Save';
-  btnImport.style.cssText = 'background:#2c2d35;color:#fff;border:1px solid #555;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px;';
+  btnImport.textContent = '⬆ Import';
+  btnImport.title = 'Upload save file (.zip or binary)';
+  btnImport.style.cssText = 'background:#2c2d35;color:#fff;border:1px solid #555;padding:4px 7px;border-radius:4px;cursor:pointer;font-size:11px;';
   btnImport.onclick = () => fileInput.click();
+
+  const btnSeed = document.createElement('button');
+  btnSeed.textContent = '🧪 Seed Save';
+  btnSeed.title = 'Create a ready-to-play profile & career save in OPFS (bypasses creation dialog)';
+  btnSeed.style.cssText = 'background:#1a3826;color:#78f0a0;border:1px solid #287a46;padding:4px 7px;border-radius:4px;cursor:pointer;font-size:11px;';
+  btnSeed.onclick = () => seedTestCareerSave(saveDirName);
+
+  const btnAutoAlias = document.createElement('button');
+  btnAutoAlias.textContent = '📝 Auto-Fill Alias';
+  btnAutoAlias.title = 'Automatically answer create save dialog, type PLAYER, and enter menu';
+  btnAutoAlias.style.cssText = 'background:#203348;color:#80c8ff;border:1px solid #2d5580;padding:4px 7px;border-radius:4px;cursor:pointer;font-size:11px;';
+  btnAutoAlias.onclick = () => {
+    const url = new URL(location.href);
+    url.searchParams.delete('env');
+    url.searchParams.append('env', 'PROSTREET_GPU=1');
+    url.searchParams.append('env', 'PROSTREET_SCRIPT_LOG=1');
+    url.searchParams.append('env', 'PROSTREET_SCRIPT=frames=5700,key=28:20,frames=660,key=205:15,frames=170,key=28:20,frames=760,key=28:20,frames=760,key=28:20,frames=710,text=PLAYER,frames=125,key=28:20,frames=810,key=28:20,frames=1110,key=28:20,frames=360,key=28:20,frames=860,key=28:20,wait=FeMainMenu.fng:6000');
+    location.href = url.toString();
+  };
+
+  const btnAutoDrive = document.createElement('button');
+  btnAutoDrive.textContent = '🤖 Auto-Drive Race (AI)';
+  btnAutoDrive.title = 'Let AI automatically drive the race to finish line and transition through results to Race Day Hub';
+  btnAutoDrive.style.cssText = 'background:#44301a;color:#ffc870;border:1px solid #805825;padding:4px 7px;border-radius:4px;cursor:pointer;font-size:11px;';
+  btnAutoDrive.onclick = () => {
+    const url = new URL(location.href);
+    url.searchParams.delete('env');
+    url.searchParams.append('env', 'PROSTREET_GPU=1');
+    url.searchParams.append('env', 'PROSTREET_SCRIPT_LOG=1');
+    url.searchParams.append('env', 'PROSTREET_SCRIPT=wait=FEHubOnline.fng:8000,tap=28:!FEHubOnline.fng:3000,wait=FeEventMatchup.fng:4000,frames=120,tap=28:!FeEventMatchup.fng:3000,frames=700,ai,wait=FeEventMatchup.fng:15000,frames=120,tap=28:!FeEventMatchup.fng:3000,wait=FePostRaceRewards.fng:3000,frames=200,tap=28:!FePostRaceRewards.fng:3000,wait=FEHubOnline.fng:8000');
+    location.href = url.toString();
+  };
 
   const btnReset = document.createElement('button');
   btnReset.textContent = '🗑 Reset';
@@ -200,7 +269,7 @@ function setupSaveUI(saveDirName: string) {
     }
   };
 
-  bar.append(title, btnExport, btnImport, btnReset, fileInput);
+  bar.append(title, btnExport, btnImport, btnSeed, btnAutoAlias, btnAutoDrive, btnReset, fileInput);
   document.body.append(bar);
 }
 setupSaveUI(saveDir);
