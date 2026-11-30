@@ -18,14 +18,14 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 echo "=== 1. Checking and generating data-manifest.json ==="
-if [[ ! -d "game" ]]; then
+if [[ ! -d "game" && ! -L "game" ]]; then
   echo "Warning: 'game/' directory not found in $ROOT."
   echo "If your game files are in another folder, create a symlink first:"
   echo "  ln -s /path/to/NFS_ProStreet game"
 fi
 node web/tools/mkmanifest.mjs --out out/data-manifest.json
 
-RCLONE_FLAGS=(
+RCLONE_BASE_FLAGS=(
   --s3-provider Cloudflare
   --s3-access-key-id "$R2_ACCESS_KEY"
   --s3-secret-access-key "$R2_SECRET_KEY"
@@ -36,23 +36,45 @@ RCLONE_FLAGS=(
 
 echo "=== 2. Uploading prostreet.wasm to R2 ==="
 if [[ -f "out/wasm/prostreet.wasm" ]]; then
-  rclone copyto out/wasm/prostreet.wasm ":s3:${BUCKET}/prostreet.wasm" "${RCLONE_FLAGS[@]}"
+  rclone copyto out/wasm/prostreet.wasm ":s3:${BUCKET}/prostreet.wasm" "${RCLONE_BASE_FLAGS[@]}"
 else
   echo "Error: out/wasm/prostreet.wasm not found. Build it with scripts/build_wasm.sh first."
   exit 1
 fi
 
 echo "=== 3. Uploading data-manifest.json to R2 ==="
-rclone copyto out/data-manifest.json ":s3:${BUCKET}/data-manifest.json" "${RCLONE_FLAGS[@]}"
+rclone copyto out/data-manifest.json ":s3:${BUCKET}/data-manifest.json" "${RCLONE_BASE_FLAGS[@]}"
 
 echo "=== 4. Uploading artifacts/ to R2 ==="
 if [[ -d "artifacts" ]]; then
-  rclone copy artifacts/ ":s3:${BUCKET}/artifacts/" "${RCLONE_FLAGS[@]}"
+  rclone copy artifacts/ ":s3:${BUCKET}/artifacts/" "${RCLONE_BASE_FLAGS[@]}" --copy-links
 fi
 
-echo "=== 5. Uploading game/ to R2 ==="
-if [[ -d "game" ]]; then
-  rclone copy game/ ":s3:${BUCKET}/game/" "${RCLONE_FLAGS[@]}" --transfers 8
+echo "=== 5. Uploading essential game assets to R2 (~5.5 GB) ==="
+if [[ -d "game" || -L "game" ]]; then
+  rclone copy game/ ":s3:${BUCKET}/game/" \
+    "${RCLONE_BASE_FLAGS[@]}" \
+    --copy-links \
+    --transfers 8 \
+    --exclude "MOVIES/**" \
+    --exclude "movies/**" \
+    --exclude "NIS/**" \
+    --exclude "SOUND/NIs/**" \
+    --exclude "Support/**" \
+    --exclude "Redist/**" \
+    --exclude "PB/**" \
+    --exclude "*.exe" \
+    --exclude "*.dll" \
+    --exclude "*.jpg" \
+    --exclude "*.ico" \
+    --exclude "*.conf" \
+    --exclude "*.manifest" \
+    --exclude "unins*" \
+    --exclude "*_fr.*" \
+    --exclude "*_ge.*" \
+    --exclude "*_it.*" \
+    --exclude "*_sp.*" \
+    --exclude "*_ru.*"
 else
   echo "Skipping game/ (directory not found). Make sure to upload game assets once linked."
 fi

@@ -11,17 +11,45 @@ const ROOT = path.resolve(opt('--root', process.cwd()));
 const OUT = path.resolve(opt('--out', path.join(ROOT, 'data-manifest.json')));
 const BLOCK = 1048576; // 1 MiB
 
+const EXCLUDE_DIRS = [
+  'game/MOVIES',
+  'game/movies',
+  'game/NIS',
+  'game/SOUND/NIs',
+  'game/Support',
+  'game/Redist',
+  'game/PB',
+];
+
+const EXCLUDE_AUDIO_LANGS = ['_fr.', '_ge.', '_it.', '_sp.', '_ru.'];
+
+function shouldExclude(rel, isDir) {
+  const norm = rel.replace(/\\/g, '/');
+  if (isDir) {
+    return EXCLUDE_DIRS.some(ex => norm === ex || norm.startsWith(ex + '/'));
+  }
+  if (norm.startsWith('game/')) {
+    const base = path.basename(norm);
+    if (base.startsWith('unins')) return true;
+    if (['.exe', '.dll', '.jpg', '.ico', '.conf', '.manifest', '.pdf'].includes(path.extname(base).toLowerCase())) return true;
+    if (EXCLUDE_AUDIO_LANGS.some(lang => base.includes(lang))) return true;
+  }
+  return false;
+}
+
 function walk(rel, out) {
   const abs = path.join(ROOT, rel);
   let st;
   try { st = fs.statSync(abs); } catch { return; }
   if (st.isDirectory()) {
+    if (shouldExclude(rel, true)) return;
     out.push({ p: rel, d: 1 });
     for (const name of fs.readdirSync(abs)) {
-      if (Buffer.from(name, 'utf8').toString('utf8') !== name || name.includes('')) continue;
+      if (Buffer.from(name, 'utf8').toString('utf8') !== name || name.includes('\uFFFD')) continue;
       walk(rel + '/' + name, out);
     }
   } else if (st.isFile()) {
+    if (shouldExclude(rel, false)) return;
     out.push({ p: rel, s: st.size, m: Math.floor(st.mtimeMs / 1000) });
   }
 }
