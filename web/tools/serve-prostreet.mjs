@@ -39,18 +39,23 @@ function walk(rel, out) {
     }
   } else if (st.isFile()) out.push({ p: rel, s: st.size, m: Math.floor(st.mtimeMs / 1000) });
 }
-const files = [];
-for (const top of ['game', 'artifacts/nfs.exe.unpacked']) walk(top, files);
-if (files.some(f => f.p === 'artifacts/nfs.exe.unpacked')) files.unshift({ p: 'artifacts', d: 1 });
-const listed = new Map(files.filter(f => !f.d).map(f => [f.p, f]));
+function scanData() {
+  const files = [];
+  for (const top of ['game', 'artifacts/nfs.exe.unpacked']) walk(top, files);
+  if (files.some(f => f.p === 'artifacts/nfs.exe.unpacked')) files.unshift({ p: 'artifacts', d: 1 });
+  const listed = new Map(files.filter(f => !f.d).map(f => [f.p, f]));
+  const manifest = JSON.stringify({ files, blocks: { url: '/data/', size: BLOCK, max: 1 } });
+  return { files, listed, manifest };
+}
+let catalog = scanData();
+
 // /seed-manifest, /seed/<path>: a saved profile (savedata.base, as the native runs restore it) that the test page
 // copies into the browser's save folder before the game starts (hostcheck.html?seed)
 const seedFiles = [];
 walk('savedata.base', seedFiles);
 const seeds = new Map(seedFiles.filter(f => !f.d).map(f => [f.p.slice('savedata.base/'.length), f]));
 const seedManifest = JSON.stringify([...seeds.keys()]);
-const manifest = JSON.stringify({ files, blocks: { url: '/data/', size: BLOCK, max: 1 } });
-console.log(`serving ${listed.size} game files from ${ROOT} on http://localhost:${PORT}/`);
+console.log(`serving ${catalog.listed.size} game files from ${ROOT} on http://localhost:${PORT}/`);
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.wasm': 'application/wasm', '.map': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -92,9 +97,17 @@ http.createServer((req, res) => {
     const f = seeds.get(p.slice(6));
     return f ? sendFile(req, res, path.join(ROOT, f.p), 'application/octet-stream') : fail(res, 404);
   }
-  if (p === '/data-manifest') { head(res, 200, 'application/json', Buffer.byteLength(manifest)); return res.end(manifest); }
+  if (p === '/data-manifest') {
+    catalog = scanData();
+    head(res, 200, 'application/json', Buffer.byteLength(catalog.manifest));
+    return res.end(catalog.manifest);
+  }
   if (p.startsWith('/data/')) {
-    const f = listed.get(p.slice(6));
+    let f = catalog.listed.get(p.slice(6));
+    if (!f) {
+      catalog = scanData();
+      f = catalog.listed.get(p.slice(6));
+    }
     if (!f) return fail(res, 404);
     const abs = path.join(ROOT, f.p);
     if (u.searchParams.has('b')) {
