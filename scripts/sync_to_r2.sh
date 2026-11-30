@@ -30,6 +30,7 @@ RCLONE_FLAGS=(
   --s3-access-key-id "$R2_ACCESS_KEY"
   --s3-secret-access-key "$R2_SECRET_KEY"
   --s3-endpoint "$R2_ENDPOINT"
+  --s3-no-check-bucket
   --progress
 )
 
