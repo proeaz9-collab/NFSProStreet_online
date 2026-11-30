@@ -90,6 +90,7 @@ void sub_0052c6f0(CPU *c) { (void)c; }
 void sub_004e1480(CPU *c) { (void)c; }
 void sub_0052d5c0(CPU *c) { (void)c; }
 void sub_00435140(CPU *c) { (void)c; }
+void sub_00463e90(CPU *c) { (void)c; }   /* Fastmem::Alloc, which dispatch.c's sub_01a0d570_impl calls */
 
 /* Include actual runtime sources */
 #include "mem.c"
