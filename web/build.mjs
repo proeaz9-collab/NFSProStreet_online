@@ -144,7 +144,7 @@ function changelog(md) {
   });
   return out;
 }
-const page = name => `<!doctype html><meta charset=utf-8><title>${name}</title><script src="../coi-serviceworker.js"></script><script type=module src="${name}.js"></script>`;
+const page = name => `<!doctype html><meta charset=utf-8><title>${name}</title><link rel="icon" href="../favicon.ico"><script src="../coi-serviceworker.js"></script><script type=module src="${name}.js"></script>`;
 for (const name of ['play', 'hostcheck', 'shadercheck', 'aicheck', 'gpurecplay']) fs.writeFileSync(path.join(DEV, 'test', `${name}.html`), page(name));
 // the player's page takes its address's test parameters only from a server that serves this (--dev: shell.ts)
 fs.writeFileSync(path.join(DEV, 'test', 'dev.json'), '{"dev":true}\n');

@@ -274,7 +274,7 @@ function setupSaveUI(saveDirName: string) {
 }
 setupSaveUI(saveDir);
 const p = await startProcess({
-  module: mod, pool: +(q.get('pool') ?? 24), initialPages: +(q.get('pages') ?? 1024),
+  module: mod, pool: +(q.get('pool') ?? 24), initialPages: q.get('pages') ? +q.get('pages')! : undefined,
   cfg: { args: ['nfsu2', ...(q.getAll('arg'))], env: allEnv, dataBase: q.get('database') ?? '/data/', manifestUrl: q.get('manifest') ?? `/data-manifest?t=${Date.now()}`, saveDir: saveDir,
          dataPreopen: q.get('preopen') ?? undefined, savePreopen: q.get('savepreopen') ?? undefined },
   onLog: (s, fd, tid) => log(`[${tid}${fd === 2 ? '!' : ''}] ${s}`),
