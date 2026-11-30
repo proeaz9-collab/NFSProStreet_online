@@ -11,17 +11,15 @@ const ROOT = path.resolve(opt('--root', process.cwd()));
 const OUT = path.resolve(opt('--out', path.join(ROOT, 'data-manifest.json')));
 const BLOCK = 1048576; // 1 MiB
 
+// Exclude useless non-game folders (Windows installers, PunkBuster)
 const EXCLUDE_DIRS = [
-  'game/MOVIES',
-  'game/movies',
-  'game/NIS',
-  'game/SOUND/NIs',
   'game/Support',
   'game/Redist',
   'game/PB',
 ];
 
-const EXCLUDE_AUDIO_LANGS = ['_fr.', '_ge.', '_it.', '_sp.', '_ru.'];
+// Exclude foreign language audio packages to save ~1.5 GB while keeping English and all movies/cutscenes
+const EXCLUDE_AUDIO_LANGS = ['_fr.', '_ge.', '_it.', '_sp.', '_ru.', '_pl.', '_nl.'];
 
 function shouldExclude(rel, isDir) {
   const norm = rel.replace(/\\/g, '/');

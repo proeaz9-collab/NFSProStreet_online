@@ -50,16 +50,12 @@ if [[ -d "artifacts" ]]; then
   rclone copy artifacts/ ":s3:${BUCKET}/artifacts/" "${RCLONE_BASE_FLAGS[@]}" --copy-links
 fi
 
-echo "=== 5. Uploading essential game assets to R2 (~5.5 GB) ==="
+echo "=== 5. Uploading game assets including all Career Movies & Cutscenes (~8.7 GB) ==="
 if [[ -d "game" || -L "game" ]]; then
   rclone copy game/ ":s3:${BUCKET}/game/" \
     "${RCLONE_BASE_FLAGS[@]}" \
     --copy-links \
     --transfers 8 \
-    --exclude "MOVIES/**" \
-    --exclude "movies/**" \
-    --exclude "NIS/**" \
-    --exclude "SOUND/NIs/**" \
     --exclude "Support/**" \
     --exclude "Redist/**" \
     --exclude "PB/**" \
@@ -74,7 +70,9 @@ if [[ -d "game" || -L "game" ]]; then
     --exclude "*_ge.*" \
     --exclude "*_it.*" \
     --exclude "*_sp.*" \
-    --exclude "*_ru.*"
+    --exclude "*_ru.*" \
+    --exclude "*_pl.*" \
+    --exclude "*_nl.*"
 else
   echo "Skipping game/ (directory not found). Make sure to upload game assets once linked."
 fi
