@@ -137,15 +137,43 @@ if (q.has('canvas') || q.has('gpu')) {
     Insert: 210, Delete: 211,
   };
   void p.registered(9).then(({ ptr }) => {
-    const keys = new Uint8Array(p.memory.buffer, ptr, 264);
+    const keys = new Uint8Array(p.memory.buffer, ptr, 512);
+    const u32 = new Uint32Array(p.memory.buffer, ptr, 128);
     const set = (i: number, down: boolean) => Atomics.store(keys, i, down ? 0x80 : 0);
-    addEventListener('keydown', (e: KeyboardEvent) => { const k = DIK[e.code]; if (k) { set(k, true); e.preventDefault(); } });
-    addEventListener('keyup', (e: KeyboardEvent) => { const k = DIK[e.code]; if (k) { set(k, false); e.preventDefault(); } });
-    addEventListener('blur', () => keys.fill(0));
+    const postChar = (ch: number) => {
+      const tail = Atomics.load(u32, 268 / 4);
+      const head = Atomics.load(u32, 264 / 4);
+      if (tail - head < 128) {
+        keys[272 + (tail % 128)] = ch;
+        Atomics.store(u32, 268 / 4, tail + 1);
+      }
+    };
+    addEventListener('keydown', (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      const k = DIK[e.code];
+      if (k) set(k, true);
+      if (e.key === 'Backspace') {
+        postChar(8);
+      } else if (e.key === 'Enter') {
+        postChar(13);
+      } else if (e.key.length === 1) {
+        const code = e.key.charCodeAt(0);
+        if (code >= 32 && code <= 126) postChar(code);
+      }
+      if (k) e.preventDefault();
+    });
+    addEventListener('keyup', (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      const k = DIK[e.code];
+      if (k) { set(k, false); e.preventDefault(); }
+    });
+    addEventListener('blur', () => keys.subarray(0, 264).fill(0));
     const cv = document.getElementById('frame');
     cv?.addEventListener('mousedown', (e: MouseEvent) => set(256 + Math.min(e.button, 7), true));
     addEventListener('mouseup', (e: MouseEvent) => set(256 + Math.min(e.button, 7), false));
-    log('[input] keyboard and mouse buttons go to the game');
+    log('[input] keyboard, text typing and mouse buttons go to the game');
   });
 }
 // ?net=<name>: the virtual LAN (web/src/net) under that player name; the notices the app shows over the game, logged.
