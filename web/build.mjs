@@ -54,8 +54,12 @@ fs.mkdirSync(path.join(DEV, 'test'), { recursive: true });
 fs.mkdirSync(DIST, { recursive: true });
 // the start page (its script and stylesheet are main.js / main.css), and its files as they are (src/static: the
 // app's manifest and icons, for installing it on a phone's home screen or as a desktop app)
-fs.copyFileSync('index.html', path.join(DIST, 'index.html'));
-if (fs.existsSync('welcome.html')) fs.copyFileSync('welcome.html', path.join(DIST, 'welcome.html'));
+if (fs.existsSync('welcome.html')) {
+  fs.copyFileSync('welcome.html', path.join(DIST, 'welcome.html'));
+  fs.copyFileSync('welcome.html', path.join(DIST, 'index.html'));
+} else {
+  fs.copyFileSync('index.html', path.join(DIST, 'index.html'));
+}
 for (const f of fs.readdirSync('src/static')) fs.copyFileSync(path.join('src/static', f), path.join(DIST, f));
 if (fs.existsSync('assets')) {
   fs.rmSync(path.join(DIST, 'assets'), { recursive: true, force: true });
@@ -135,7 +139,7 @@ function changelog(md) {
   });
   return out;
 }
-const page =name => `<!doctype html><meta charset=utf-8><title>${name}</title><script type=module src="/test/${name}.js"></script>`;
+const page = name => `<!doctype html><meta charset=utf-8><title>${name}</title><script src="../coi-serviceworker.js"></script><script type=module src="${name}.js"></script>`;
 for (const name of ['play', 'hostcheck', 'shadercheck', 'aicheck', 'gpurecplay']) fs.writeFileSync(path.join(DEV, 'test', `${name}.html`), page(name));
 // the player's page takes its address's test parameters only from a server that serves this (--dev: shell.ts)
 fs.writeFileSync(path.join(DEV, 'test', 'dev.json'), '{"dev":true}\n');
@@ -146,4 +150,12 @@ if (watch) {
   }
 } else {
   for (const o of [opts, bootOpts]) emit((await esbuild.build(o)).outputFiles);
+  // Ensure hostcheck test runner is also available in DIST for standalone hosting
+  fs.mkdirSync(path.join(DIST, 'test'), { recursive: true });
+  for (const name of ['hostcheck', 'play']) {
+    const html = path.join(DEV, 'test', `${name}.html`);
+    const js = path.join(DEV, 'test', `${name}.js`);
+    if (fs.existsSync(html)) fs.copyFileSync(html, path.join(DIST, 'test', `${name}.html`));
+    if (fs.existsSync(js)) fs.copyFileSync(js, path.join(DIST, 'test', `${name}.js`));
+  }
 }
