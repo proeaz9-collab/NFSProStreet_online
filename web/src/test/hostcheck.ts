@@ -4,21 +4,25 @@ import { startProcess } from '../host/process';
 import { attachNet } from '../net/index';
 import { attachNetWorker } from '../net/remote';
 import { mainBurn } from './burn';
+import { zip, unzip, type ZipEntry } from '../app/zip';
+
 const q = new URLSearchParams(location.search);
 const pre = document.createElement('pre'); document.body.append(pre);
 const log = (s: string) => { pre.append(s + '\n'); console.log(s); };
 const t0 = performance.now();
 const mod = await WebAssembly.compileStreaming(fetch(q.get('wasm') ?? '/test/hostcheck.wasm'));
 log(`compiled in ${(performance.now() - t0).toFixed(0)} ms`);
-if (q.has('fresh')) {
+
+const saveDir = q.get('save') ?? 'prostreet-save';
+if (q.has('fresh') && q.get('fresh') === '1') {
   const root = await navigator.storage.getDirectory();
-  for await (const [name] of root.entries()) if (name === (q.get('save') ?? 'save-test')) await root.removeEntry(name, { recursive: true });
+  for await (const [name] of root.entries()) if (name === saveDir) await root.removeEntry(name, { recursive: true });
 }
 // ?seed: the server's saved profile (/seed-manifest, serve-prostreet.mjs) copied into the save folder, as the native
 // runs restore savedata.base before each run
-if (q.has('seed')) {
+if (q.has('seed') && q.get('seed') === '1') {
   const names = await (await fetch('/seed-manifest', { cache: 'no-store' })).json() as string[];
-  let dir0 = await (await navigator.storage.getDirectory()).getDirectoryHandle(q.get('save') ?? 'save-test', { create: true });
+  let dir0 = await (await navigator.storage.getDirectory()).getDirectoryHandle(saveDir, { create: true });
   for (const name of names) {
     const parts = name.split('/');
     let d = dir0;
@@ -32,7 +36,7 @@ if (q.has('seed')) {
 // ?reg=/tests/web/seed/x.txt: registry seed, copied in as /save/registry.txt
 async function preload(url: string, name: string) {
   const txt = await (await fetch(url, { cache: 'no-store' })).text();
-  const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(q.get('save') ?? 'save-test', { create: true });
+  const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(saveDir, { create: true });
   const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
   await w.write(txt); await w.close();
 }
@@ -43,12 +47,150 @@ const env: Record<string, string> = env0;
 const script = q.get('script');
 if (script) {
   const txt = await (await fetch(script, { cache: 'no-store' })).text();
-  const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(q.get('save') ?? 'save-test', { create: true });
+  const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(saveDir, { create: true });
   const w = await (await dir.getFileHandle('autotest-script.txt', { create: true })).createWritable();
   await w.write(txt); await w.close();
   env.NFSU2_INPUT_SCRIPT = '/save/autotest-script.txt';
 }
 const allEnv: Record<string, string> = { HOME: '/save', NFSU2_DATA: '/data', ...env, ...Object.fromEntries(q.getAll('env').map(e => [e.slice(0, e.indexOf('=')), e.slice(e.indexOf('=') + 1)])) };
+
+// Save File Management (Import / Export / Reset)
+async function collectFiles(dir: FileSystemDirectoryHandle, prefix = ''): Promise<ZipEntry[]> {
+  const entries: ZipEntry[] = [];
+  for await (const [name, handle] of (dir as any).entries()) {
+    if (handle.kind === 'file') {
+      const file = await (handle as FileSystemFileHandle).getFile();
+      const buf = new Uint8Array(await file.arrayBuffer());
+      entries.push({ name: prefix ? `${prefix}/${name}` : name, data: buf });
+    } else if (handle.kind === 'directory') {
+      const subEntries = await collectFiles(handle as FileSystemDirectoryHandle, prefix ? `${prefix}/${name}` : name);
+      entries.push(...subEntries);
+    }
+  }
+  return entries;
+}
+
+async function writeOpfsFile(root: FileSystemDirectoryHandle, filePath: string, data: Uint8Array) {
+  const parts = filePath.replace(/\\/g, '/').split('/').filter(Boolean);
+  let d = root;
+  for (const part of parts.slice(0, -1)) {
+    d = await d.getDirectoryHandle(part, { create: true });
+  }
+  const f = await d.getFileHandle(parts[parts.length - 1], { create: true });
+  const w = await f.createWritable();
+  await w.write(data as any);
+  await w.close();
+}
+
+async function exportSave(saveDirName: string) {
+  try {
+    const root = await navigator.storage.getDirectory();
+    let dir: FileSystemDirectoryHandle;
+    try {
+      dir = await root.getDirectoryHandle(saveDirName);
+    } catch {
+      alert('No save directory found yet. Please create a profile in the game first!');
+      return;
+    }
+    const files = await collectFiles(dir);
+    if (files.length === 0) {
+      alert('Save folder is empty. Create a save file in the game first!');
+      return;
+    }
+    const zipBytes = zip(files, 'NFS ProStreet Save Backup');
+    const blob = new Blob([zipBytes as any], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nfs_prostreet_${saveDirName}_save.zip`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    log(`[save] exported ${files.length} save files`);
+  } catch (err) {
+    alert(`Export failed: ${err}`);
+  }
+}
+
+async function importSave(saveDirName: string, file: File) {
+  try {
+    const root = await navigator.storage.getDirectory();
+    const dir = await root.getDirectoryHandle(saveDirName, { create: true });
+    const buf = new Uint8Array(await file.arrayBuffer());
+    if (file.name.endsWith('.zip') || (buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4B)) {
+      const entries = await unzip(buf);
+      if (entries.length === 0) {
+        alert('The ZIP file does not contain any files.');
+        return;
+      }
+      for (const e of entries) {
+        await writeOpfsFile(dir, e.name, e.data);
+      }
+      alert(`Imported ${entries.length} save files into ${saveDirName}! Reloading to load imported save in game...`);
+      location.reload();
+    } else {
+      const targetPath = file.name.startsWith('ALIAS_') || file.name.startsWith('CAREER_')
+        ? `NFS ProStreet/${file.name}`
+        : file.name;
+      await writeOpfsFile(dir, targetPath, buf);
+      alert(`Imported ${file.name} successfully! Reloading to load imported save in game...`);
+      location.reload();
+    }
+  } catch (err) {
+    alert(`Import failed: ${err}`);
+  }
+}
+
+function setupSaveUI(saveDirName: string) {
+  const bar = document.createElement('div');
+  bar.id = 'prostreet-save-bar';
+  bar.style.cssText = 'position:fixed;top:10px;right:10px;z-index:99999;display:flex;gap:8px;align-items:center;background:rgba(18,18,22,0.92);border:1px solid rgba(255,255,255,0.18);padding:6px 12px;border-radius:8px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;color:#e0e0e0;box-shadow:0 4px 16px rgba(0,0,0,0.5);backdrop-filter:blur(8px);';
+
+  const title = document.createElement('span');
+  title.style.fontWeight = 'bold';
+  title.style.color = '#ff4455';
+  title.textContent = '💾 Saves:';
+
+  const btnExport = document.createElement('button');
+  btnExport.textContent = '⬇ Export Save';
+  btnExport.style.cssText = 'background:#2c2d35;color:#fff;border:1px solid #555;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px;';
+  btnExport.onclick = () => exportSave(saveDirName);
+
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = '.zip,.bin,ALIAS_*,CAREER_*';
+  fileInput.style.display = 'none';
+  fileInput.onchange = async () => {
+    if (fileInput.files?.[0]) {
+      await importSave(saveDirName, fileInput.files[0]);
+    }
+  };
+
+  const btnImport = document.createElement('button');
+  btnImport.textContent = '⬆ Import Save';
+  btnImport.style.cssText = 'background:#2c2d35;color:#fff;border:1px solid #555;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px;';
+  btnImport.onclick = () => fileInput.click();
+
+  const btnReset = document.createElement('button');
+  btnReset.textContent = '🗑 Reset';
+  btnReset.title = 'Wipe save and start fresh';
+  btnReset.style.cssText = 'background:#3b1e22;color:#ff8888;border:1px solid #772222;padding:4px 6px;border-radius:4px;cursor:pointer;font-size:11px;';
+  btnReset.onclick = async () => {
+    if (confirm(`Delete all save files in "${saveDirName}"? This cannot be undone.`)) {
+      const root = await navigator.storage.getDirectory();
+      try {
+        await root.removeEntry(saveDirName, { recursive: true });
+        alert('Save directory wiped. Reloading page...');
+        location.reload();
+      } catch (e) {
+        alert(`Reset error: ${e}`);
+      }
+    }
+  };
+
+  bar.append(title, btnExport, btnImport, btnReset, fileInput);
+  document.body.append(bar);
+}
+setupSaveUI(saveDir);
 const p = await startProcess({
   module: mod, pool: +(q.get('pool') ?? 24), initialPages: +(q.get('pages') ?? 1024),
   cfg: { args: ['nfsu2', ...(q.getAll('arg'))], env: allEnv, dataBase: '/data/', manifestUrl: '/data-manifest', saveDir: q.get('save') ?? 'save-test',
