@@ -4,6 +4,7 @@ import { CTL_EXIT, CTL_INTS, CTL_NEXT_TID, CTL_POOL, MAX_THREADS, POOL_IDLE, POO
 import { tzEnv } from './tz';
 import { movieCodec } from './movie';
 import { allocMemory, memoryOffPage, memoryTries, MemoryBuffer, type GameMemory } from './memory';
+import { appUrl } from './base';
 
 export interface ProcessOptions {
   module: WebAssembly.Module;
@@ -48,10 +49,11 @@ export interface GameProcess {
 }
 
 function memoryPagesOf(mod: WebAssembly.Module): number | null {
-  // the module imports env.memory; its declared minimum is not exposed by the
-  // JS API, so the build writes it into a custom section "nfsu2.mem"
-  const s = WebAssembly.Module.customSections(mod, 'nfsu2.mem');
-  return s.length ? new DataView(s[0]).getUint32(0, true) : null;
+  for (const name of ['prostreet.mem', 'nfsu2.mem']) {
+    const s = WebAssembly.Module.customSections(mod, name);
+    if (s.length) return new DataView(s[0]).getUint32(0, true);
+  }
+  return 33139; // ProStreet default minimum (GUEST_END 2GB + runtime data)
 }
 
 /** Game-thread workers: POOL_START at first, then as threads take them so that POOL_SPARE stay idle, up to the pool's
@@ -71,7 +73,8 @@ export async function startProcess(o: ProcessOptions): Promise<GameProcess> {
   const cfg: BootConfig = { ...o.cfg, env: { ...tzEnv(), ...o.cfg.env } };
   // which movies the I/O worker opens (the page decides before the game starts: shell.ts; a test page here)
   cfg.env.NFSU2_MOVIE_CODEC = await movieCodec(cfg.env);
-  const initial = o.initialPages ?? memoryPagesOf(o.module) ?? 16384;
+  const declared = memoryPagesOf(o.module) ?? 33139;
+  const initial = Math.max(o.initialPages ?? declared, declared);
   // the build's size, able to grow to 4 GB, or not growing where the browser refuses that (memory.ts); on a computer
   // 2 GB first, for the guest heap's window (NFSU2_HEAP_WINDOW=1: app/shell.ts, or a test page's env); the log says which
   const tries = memoryTries(initial, cfg.env.NFSU2_HEAP_WINDOW === '1');
@@ -130,7 +133,7 @@ export async function startProcess(o: ProcessOptions): Promise<GameProcess> {
     }
   };
 
-  const io = new Worker(new URL('/host/io-worker.js', import.meta.url), { type: 'module', name: 'io' });
+  const io = new Worker(appUrl('host/io-worker.js'), { type: 'module', name: 'io' });
   workers.push(io);
   // Ready in IO_START_MS at most (the game data's list from the server, the save folder from the browser's storage): one
   // that never answers is a game that does not start, said so, never a black stage for good.
@@ -195,7 +198,7 @@ export async function startProcess(o: ProcessOptions): Promise<GameProcess> {
   for (let s = 0; s < pool; s++) ctl[CTL_POOL + 4 * s] = POOL_NONE;   // each worker makes its slot idle when ready
   let started = 0, starting = 0, mostBusy = 0;
   const startWorker = () => {
-    const s = started++, w = new Worker(new URL('/host/game-worker.js', import.meta.url), { type: 'module', name: `game-${s}` });
+    const s = started++, w = new Worker(appUrl('host/game-worker.js'), { type: 'module', name: `game-${s}` });
     starting++;
     const ready = new Promise<void>(res => {
       w.onmessage = (e) => { if (e.data.t === 'ready') { starting--; w.onmessage = onMsg; res(); } else onMsg(e); };
