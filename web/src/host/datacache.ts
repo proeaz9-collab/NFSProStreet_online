@@ -96,7 +96,13 @@ export function languageMovies(files: DataFile[], language: string, av1 = false)
   const all = gameFiles(files, language, NO_PACKS).filter(isMovie), byPath = new Map(all.map(f => [f.path.toLowerCase(), f]));
   return all.filter(f => av1Path(f.path) !== null).map(f => (av1 && byPath.get(av1Path(f.path)!.toLowerCase())) || f);
 }
-export const dataUrl = (base: string, path: string) => base + path.split('/').map(encodeURIComponent).join('/');
+export const dataUrl = (base: string, path: string) => {
+  let b = base.endsWith('/') ? base : base + '/';
+  if (b.endsWith('/game/') && (path.startsWith('artifacts/') || path.startsWith('game/'))) {
+    b = b.slice(0, -5);
+  }
+  return b + path.split('/').map(encodeURIComponent).join('/');
+};
 export function cacheKey(f: DataFile) { return `${f.path.replace(/[^A-Za-z0-9._-]/g, '_')}.${f.size}.${f.mtime}`; }
 export const blockCount = (size: number) => Math.ceil(size / BLOCK);
 export const blockLen = (size: number, bi: number) => Math.min(BLOCK, size - bi * BLOCK);
