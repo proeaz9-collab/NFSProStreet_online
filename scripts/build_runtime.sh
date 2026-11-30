@@ -53,6 +53,13 @@ compile_one() {
 export -f compile_one
 export ROOT OBJ FULL CC CFLAGS RTFLAGS STRICT GEN
 
+if [ ! -d "$GEN" ] || ! ls "$GEN"/shard_*.c >/dev/null 2>&1; then
+    echo "Error: no lifted shards found in $GEN" >&2
+    echo "To generate shards from the game executable, run:" >&2
+    echo "  scripts/lift_boot.sh [artifacts/nfs.exe.unpacked]" >&2
+    exit 1
+fi
+
 echo "== compiling $(ls "$GEN"/shard_*.c | wc -l) shards with $J jobs =="
 export DEPS="$ROOT/lifter/runtime/cpu.h $GEN/decls.h"
 time ls "$GEN"/shard_*.c | \

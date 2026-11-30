@@ -349,18 +349,24 @@ def main():
     #     was skipped as junk and sub_004dc190 returned with its frame leaked
     #     (the race-loading thread then read a garbage tree).
     for lo, hi in ((TEXT_LO, TEXT_HI), (DIA_LO, DIA_HI)):
-        for m in re.compile(rb'(?:\x83\x04\x24(.)|\x81\x04\x24(....))\x90*\xe9(....)', re.S).finditer(img, lo - base, hi - base):
+        for m in re.compile(rb'(?:\x81\x04\x24(....)|\x83\x04\x24(.))\x90*\xe9(....)', re.S).finditer(img, lo - base, hi - base):
             st = m.start()
-            entry = struct.pack('<I', base + st)
-            if img.find(b'\x68' + entry, max(0, st - 64), st) < 0:
+            k = struct.unpack('<I', m.group(1))[0] if m.group(1) else m.group(2)[0]
+            target_found = None
+            for delta in range(0, 16):
+                target = base + st - delta
+                entry = struct.pack('<I', target)
+                if img.find(b'\x68' + entry, max(0, st - 64), st) >= 0:
+                    target_found = target
+                    break
+            if target_found is None:
                 continue            # nothing pushes this address: not entered as a call gadget
-            k = m.group(1)[0] if m.group(1) else struct.unpack('<I', m.group(2))[0]
             jend = m.end()
             t = (base + jend + struct.unpack('<i', m.group(3))[0]) & 0xffffffff
             if exec_addr(t):
                 seeds.add(t)
-            if exec_addr(base + st + k):
-                seeds.add(base + st + k)
+            if exec_addr(target_found + k):
+                seeds.add(target_found + k)
                 comp += 1
     cont += comp - _comp0
 

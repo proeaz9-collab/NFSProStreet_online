@@ -81,6 +81,17 @@ static const char *top_package(void) {
 static void parse(void) {
     g_nsteps = 0;
     const char *e = getenv("PROSTREET_SCRIPT");
+    static char file_buf[8192];
+    if (e && (e[0] == '/' || e[0] == '@')) {
+        const char *fn = e[0] == '@' ? e + 1 : e;
+        FILE *f = fopen(fn, "rb");
+        if (f) {
+            size_t n = fread(file_buf, 1, sizeof(file_buf) - 1, f);
+            file_buf[n] = 0;
+            fclose(f);
+            e = file_buf;
+        }
+    }
     while (e && *e && g_nsteps < MAX_STEPS) {
         const char *end = strchr(e, ',');
         size_t len = end ? (size_t)(end - e) : strlen(e);

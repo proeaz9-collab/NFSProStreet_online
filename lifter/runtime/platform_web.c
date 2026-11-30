@@ -94,16 +94,33 @@ void plat_frame(const uint8_t *bgra, uint32_t w, uint32_t h, uint32_t pitch, lon
 
 /* The page's keyboard and mouse buttons, registered with the host as kind 9:
  * 256 DirectInput scan codes then 8 mouse buttons, each 0x80 while held (the
- * page writes them from its key and mouse events). */
+ * page writes them from its key and mouse events), followed by character queue
+ * for WM_CHAR text boxes (Alias creation etc):
+ * offset 264: uint32_t char_head
+ * offset 268: uint32_t char_tail
+ * offset 272..399: uint8_t chars[128] ring buffer */
 #define KEYS_KIND 9
+#define KEYS_BUF_SZ 512
+extern void win32_post_char(uint32_t ch);
+
 void plat_input_poll(uint8_t *state, uint32_t size) {
     static uint8_t *keys;
     if (!keys) {
-        if (!(keys = calloc(1, 264))) return;
-        host_register(KEYS_KIND, keys, 264);
+        if (!(keys = calloc(1, KEYS_BUF_SZ))) return;
+        host_register(KEYS_KIND, keys, KEYS_BUF_SZ);
     }
     if (size == 256) {
         for (uint32_t i = 0; i < 256; i++) state[i] |= __atomic_load_n(&keys[i], __ATOMIC_RELAXED);
+        /* Drain typed characters into Windows message pump for frontend text entry */
+        uint32_t tail = __atomic_load_n((uint32_t *)(keys + 268), __ATOMIC_ACQUIRE);
+        uint32_t *head_ptr = (uint32_t *)(keys + 264);
+        uint32_t head = *head_ptr;
+        while (head != tail) {
+            uint8_t ch = keys[272 + (head % 128)];
+            win32_post_char((uint32_t)ch);
+            head++;
+        }
+        *head_ptr = head;
     } else if (size == 16 || size == 20) {            /* DIMOUSESTATE(2): buttons from +12 */
         for (uint32_t i = 0; i < size - 12 && i < 8; i++) state[12 + i] |= __atomic_load_n(&keys[256 + i], __ATOMIC_RELAXED);
     }

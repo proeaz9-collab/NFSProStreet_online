@@ -1640,6 +1640,20 @@ void dispatch_indirect(CPU *c, uint32_t addr) {
             f(c);
             return;
         }
+        /* SecuROM finish-line result continuation gadget */
+        if (addr == 0x0055503eu) {
+            uint32_t a0 = mem_is_committed(c->esp) ? MR32(c->esp) : 0;
+            uint32_t a1 = mem_is_committed(c->esp + 4) ? MR32(c->esp + 4) : 0;
+            uint32_t a2 = mem_is_committed(c->esp + 8) ? MR32(c->esp + 8) : 0;
+            c->eax ^= a0;
+            uint32_t val = c->eax + a1 + a2;
+            if (mem_is_committed(c->esi + 0x1cu)) MR32(c->esi + 0x1cu) += val;
+            c->esp += 16u;
+            PUSH32(0x00555078u);
+            g_stat_indirect_ok++;
+            dispatch_indirect(c, 0x004ce800u);
+            return;
+        }
         /* Check for indirect jump thunk: ff 25 xx xx xx xx (jmp *ptr) */
         if (mem_is_committed(addr) && mem_is_committed(addr + 5)) {
             if (MR8(addr) == 0xff && MR8(addr + 1) == 0x25) {

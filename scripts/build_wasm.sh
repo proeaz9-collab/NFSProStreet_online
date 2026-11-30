@@ -15,8 +15,16 @@
 # to 4 GB.  platform_web.c is the platform layer.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-WASI="${WASI:-$(ls -d "$ROOT"/deps/wasi-sdk-* 2>/dev/null | tail -1)}"
-[ -x "$WASI/bin/clang" ] || { echo "wasi-sdk not found in deps/ (set WASI=...)"; exit 1; }
+if [ -z "${WASI:-}" ]; then
+    WASI="$(ls -d "$ROOT"/deps/wasi-sdk-* 2>/dev/null | tail -1 || true)"
+fi
+[ -n "$WASI" ] && [ -x "$WASI/bin/clang" ] || {
+    echo "Error: wasi-sdk not found in deps/ (or set WASI=/path/to/wasi-sdk)"
+    echo "Run the installation script to install it automatically:"
+    echo "  scripts/install_wasi_sdk.sh"
+    echo "Or download from https://github.com/WebAssembly/wasi-sdk/releases (version 26+) and extract to deps/"
+    exit 1
+}
 
 GUEST_END=0x80000000
 TARGET="--target=wasm32-wasip1-threads -pthread"
