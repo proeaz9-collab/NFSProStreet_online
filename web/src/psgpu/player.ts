@@ -136,6 +136,7 @@ export class Player {
   private vp = new Float32Array([0, 0, 1280, 720, 0, 1]); private vpSet = false; private sc = new Int32Array([0, 0, 1280, 720]);
   private vk = new Float32Array(256 * 4); private pk = new Float32Array(224 * 4);
   private dk = new ArrayBuffer(672); private dki = new Int32Array(this.dk); private dku = new Uint32Array(this.dk); private dkf = new Float32Array(this.dk);
+  private vkU8 = new Uint8Array(this.vk.buffer); private pkU8 = new Uint8Array(this.pk.buffer); private dkU8 = new Uint8Array(this.dk);
   private vkOff = -1; private pkOff = -1;
   private bb = 0; private bbDepth = 0;
   // WebGPU
@@ -204,9 +205,18 @@ export class Player {
   // frames submitted and not yet done on the GPU: the player waits at 2.  Without the wait a slow GPU (SwiftShader
   // on a race) fell behind without bound, and the queued work and upload staging took the GPU process to gigabytes.
   private inFlight = 0;
+  private texScratch = new Uint8Array(0);
+  private dec = new TextDecoder();
+  onWorkDone: (() => void) | null = null;
+
+  hasPending(): boolean {
+    if (this.inFlight >= 2) return false;
+    this.views8();
+    return (Atomics.load(this.i32, this.ctl / 4 + 5) >>> 0) !== this.tail;
+  }
 
   /** Replays what the game has written, for at most `budget` ms; returns the frames presented. */
-  pump(budget = 12): number {
+  pump(budget = 16): number {
     this.views8();
     if (this.inFlight >= 2) return 0;
     const t0 = performance.now(), c4 = this.ctl / 4;
@@ -351,7 +361,9 @@ export class Player {
       const out = unpackDxt(fmt === DXT1 ? DXT1 : fmt === DXT5 || fmt === DXT4 ? DXT5 : DXT3, this.u8, src, pitch, w, Math.min(rows * 4, h - y0));
       this.dev.queue.writeTexture({ texture, mipLevel: mip, origin: [0, y0, layer] }, out, { bytesPerRow: w * 4 }, [w, Math.min(rows * 4, h - y0), 1]);
     } else {
-      const out = new Uint8Array(w * ph * 4);
+      const bytes = w * ph * 4;
+      if (this.texScratch.length < bytes) this.texScratch = new Uint8Array(bytes);
+      const out = this.texScratch.subarray(0, bytes);
       for (let y = 0; y < ph; y++) convRow(conv, this.u8, src + y * pitch, w, out, y * w * 4);
       this.dev.queue.writeTexture({ texture, mipLevel: mip, origin: [0, y0, layer] }, out, { bytesPerRow: w * 4 }, [w, ph, 1]);
     }
@@ -360,7 +372,10 @@ export class Player {
   private defSurf(id: number, parent: number, index: number, w: number, h: number, fmt: number, usage: number) {
     this.surfs.set(id, { id, parent, index, w, h, fmt, usage });
     if (usage & 4) this.bb = id;
-    if ((usage & 2) && !parent && !this.bbDepth && w === 1280) this.bbDepth = id;
+    if ((usage & 2) && !parent) {
+      const bb = this.surfs.get(this.bb);
+      if (!this.bbDepth || (bb && w === bb.w && h === bb.h)) this.bbDepth = id;
+    }
   }
 
   private surfOwn(s: Surf): GPUTexture | null {
@@ -423,8 +438,7 @@ export class Player {
     const w = (i: number) => this.u32[a / 4 + i];
     const id = w(0), kind = w(1), nc = w(2), nw = w(3), ne = w(4);
     const pc = (nc + 3) & ~3, pw = (nw + 3) & ~3;
-    const dec = new TextDecoder();
-    const text = (o: number, n: number) => dec.decode(this.u8.slice(o, o + n));
+    const text = (o: number, n: number) => this.dec.decode(this.u8.slice(o, o + n));
     const wgsl = nw ? text(a + 96 + pc, nw) : '';
     const err = ne ? text(a + 96 + pc + pw, ne) : '';
     const ins: number[] = [];
@@ -789,11 +803,11 @@ export class Player {
       this.submit(); this.beginPass();
     }
     const ualloc = (bytes: Uint8Array) => { const o = this.uoff; this.ustage.set(bytes, o); this.uoff = (o + bytes.length + 255) & ~255; return o; };
-    if (this.vkOff < 0) this.vkOff = ualloc(new Uint8Array(this.vk.buffer));
-    if (this.pkOff < 0) this.pkOff = ualloc(new Uint8Array(this.pk.buffer));
+    if (this.vkOff < 0) this.vkOff = ualloc(this.vkU8);
+    if (this.pkOff < 0) this.pkOff = ualloc(this.pkU8);
     this.dkf[160] = this.vp[2]; this.dkf[161] = this.vp[3]; this.dkf[162] = 1; this.dkf[163] = 0;
     this.dkf[164] = R[15] ? (R[24] & 255) / 255 : 0; this.dkf[165] = R[15] ? R[25] : 8;
-    const dkOff = ualloc(new Uint8Array(this.dk));
+    const dkOff = ualloc(this.dkU8);
     const p2 = this.pass!;
     void pass;
     p2.setPipeline(pipe);
@@ -913,7 +927,10 @@ export class Player {
     }
     this.submit();
     this.inFlight++;
-    void this.dev.queue.onSubmittedWorkDone().then(() => { this.inFlight--; });
+    void this.dev.queue.onSubmittedWorkDone().then(() => {
+      this.inFlight--;
+      if (this.inFlight < 2) this.onWorkDone?.();
+    });
     this.stats.frames++;
     const c4 = this.ctl / 4;
     Atomics.add(this.i32, c4 + 9, 1);
