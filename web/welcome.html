@@ -894,26 +894,34 @@
   </footer>
 
   <script>
-    // Wire R2 endpoint: checks embedded default, localStorage, or ?r2=
+    // Use local serve-prostreet.mjs files on localhost (unless ?r2= is given); use R2 when hosted
     (() => {
       const DEFAULT_R2_URL = 'https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev';
       const q = new URLSearchParams(window.location.search);
       const r2Query = q.get('r2');
-      if (r2Query) {
+      const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+      if (r2Query && !isLocal) {
         localStorage.setItem('ps_r2_endpoint', r2Query.replace(/\/+$/, ''));
       }
-      const r2Base = localStorage.getItem('ps_r2_endpoint') || DEFAULT_R2_URL;
-      if (r2Base) {
-        document.querySelectorAll('a[href*="test/hostcheck.html"]').forEach(btn => {
-          try {
-            const u = new URL(btn.getAttribute('href'), window.location.href);
+      const r2Base = r2Query
+        ? r2Query.replace(/\/+$/, '')
+        : (isLocal ? '' : (localStorage.getItem('ps_r2_endpoint') || DEFAULT_R2_URL));
+
+      document.querySelectorAll('a[href*="test/hostcheck.html"]').forEach(btn => {
+        try {
+          const u = new URL(btn.getAttribute('href'), window.location.href);
+          if (r2Base) {
             u.searchParams.set('wasm', `${r2Base}/prostreet.wasm`);
             u.searchParams.set('database', `${r2Base}/`);
             u.searchParams.set('manifest', `${r2Base}/data-manifest.json`);
-            btn.setAttribute('href', u.pathname + u.search);
-          } catch {}
-        });
-      }
+          } else {
+            u.searchParams.set('wasm', '/prostreet.wasm');
+            u.searchParams.set('database', '/data/');
+            u.searchParams.set('manifest', '/data-manifest');
+          }
+          btn.setAttribute('href', u.pathname + u.search);
+        } catch {}
+      });
     })();
   </script>
 </body>
