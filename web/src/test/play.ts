@@ -191,9 +191,22 @@ if (usePsGpu) {
           fr.readAsDataURL(b);
         });
       };
+      let pumpScheduled = false;
+      const schedulePump = () => {
+        if (pumpScheduled) return;
+        pumpScheduled = true;
+        setTimeout(() => {
+          pumpScheduled = false;
+          pl.pump(16);
+          (globalThis as any).prostreetFrames = pl.stats.frames;
+          if (pl.hasPending()) schedulePump();
+        }, 0);
+      };
+      pl.onWorkDone = () => { if (pl.hasPending()) schedulePump(); };
       const tick = () => {
-        pl.pump();
+        pl.pump(16);
         (globalThis as any).prostreetFrames = pl.stats.frames;
+        if (pl.hasPending()) schedulePump();
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);

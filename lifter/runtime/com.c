@@ -554,19 +554,27 @@ int com_call(CPU *c, uint32_t magic) {
         } else if (!strcmp(nm, "GetAdapterCount")) {
             r = 1;
         } else if (!strcmp(nm, "GetAdapterModeCount")) {
-            r = 1;
+            uint32_t fmt = COM_A(2);
+            r = (fmt == 22 || fmt == 0) ? 5u : 0u;
         } else if (!strcmp(nm, "EnumAdapterModes")) {
-            uint32_t pm = COM_A(4);
-            if (pm) {
-                mem_commit(pm, 16);
-                MR32(pm) = 1280; MR32(pm + 4) = 720; MR32(pm + 8) = 60; MR32(pm + 12) = 22;
+            static const struct { uint32_t w, h; } modes[] = {
+                { 800, 600 }, { 1024, 768 }, { 1280, 720 }, { 1600, 900 }, { 1920, 1080 },
+            };
+            uint32_t fmt = COM_A(2), idx = COM_A(3), pm = COM_A(4);
+            if ((fmt != 22 && fmt != 0) || idx >= 5u) {
+                r = 0x8876086Cu; /* D3DERR_INVALIDCALL */
+            } else {
+                if (pm) {
+                    mem_commit(pm, 16);
+                    MR32(pm) = modes[idx].w; MR32(pm + 4) = modes[idx].h; MR32(pm + 8) = 60; MR32(pm + 12) = 22;
+                }
+                r = 0;
             }
-            r = 0;
         } else if (!strcmp(nm, "GetAdapterDisplayMode")) {
             uint32_t pm = COM_A(2);
             if (pm) {
                 mem_commit(pm, 16);
-                MR32(pm) = 1280; MR32(pm + 4) = 720; MR32(pm + 8) = 60; MR32(pm + 12) = 22;
+                MR32(pm) = g_bb_w; MR32(pm + 4) = g_bb_h; MR32(pm + 8) = 60; MR32(pm + 12) = 22;
             }
             r = 0;
         } else if (!strcmp(nm, "CheckDeviceType") || !strcmp(nm, "CheckDeviceFormat") ||
@@ -612,7 +620,7 @@ int com_call(CPU *c, uint32_t magic) {
             uint32_t pm = COM_A(2);
             if (pm) {
                 mem_commit(pm, 16);
-                MR32(pm) = 1280; MR32(pm + 4) = 720; MR32(pm + 8) = 60; MR32(pm + 12) = 22;
+                MR32(pm) = g_bb_w; MR32(pm + 4) = g_bb_h; MR32(pm + 8) = 60; MR32(pm + 12) = 22;
             }
             r = 0;
         } else if (!strcmp(nm, "CreateTexture")) {
@@ -739,6 +747,20 @@ int com_call(CPU *c, uint32_t magic) {
         } else if (!strcmp(nm, "Clear") || m == 43) {
             r = 0; /* D3D_OK */
         } else if (!strcmp(nm, "Reset") || m == 16) {
+            uint32_t pp = COM_A(1);
+            if (pp && mem_is_committed(pp + 4)) {
+                uint32_t nw = MR32(pp), nh = MR32(pp + 4);
+                if (nw && nw <= 8192 && nh && nh <= 8192 && (nw != g_bb_w || nh != g_bb_h)) {
+                    g_bb_w = nw;
+                    g_bb_h = nh;
+                    g_backbuf = 0;
+                    g_depth = 0;
+                    g_cur_rt = 0;
+                    g_cur_ds = 0;
+                    dev_backbuffer();
+                    fprintf(stderr, "com: Reset -> %ux%u (bb=0x%08x ds=0x%08x)\n", g_bb_w, g_bb_h, g_backbuf, g_depth);
+                }
+            }
             r = 0; /* D3D_OK */
         } else if (!strcmp(nm, "TestCooperativeLevel") || m == 3) {
             r = 0; /* D3D_OK */
@@ -773,7 +795,7 @@ int com_call(CPU *c, uint32_t magic) {
     } else if (iface == IF_SURF) {
         uint32_t self = COM_A(0);
         uint32_t w = MR32(self + R_W), h = MR32(self + R_H), fmt = MR32(self + R_FMT);
-        if (!w || !h) { w = 1280; h = 720; fmt = 22; }  /* a surface the device handed out: the back buffer */
+        if (!w || !h) { w = g_bb_w; h = g_bb_h; fmt = 22; }  /* a surface the device handed out: the back buffer */
         if (!strcmp(nm, "GetDesc")) {
             fill_surface_desc(COM_A(1), fmt, w, h, MR32(self + R_PARENT) ? 0 : 1 /* D3DUSAGE_RENDERTARGET */);
             r = 0;

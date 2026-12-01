@@ -440,7 +440,7 @@ int gpu_rec_enabled(void) {
 #ifdef __wasm__
     if (g && *g && strcmp(g, "0")) {
         static GrCtl ctl;
-        uint32_t cap = 32u << 20;
+        uint32_t cap = 64u << 20;
         g_ring = malloc(cap);
         if (!g_ring) { fprintf(stderr, "gpurec: no memory for the ring\n"); return 0; }
         ctl.magic = GR_MAGIC; ctl.version = GR_VERSION; ctl.size = sizeof ctl;
