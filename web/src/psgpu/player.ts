@@ -136,6 +136,7 @@ export class Player {
   private vp = new Float32Array([0, 0, 1280, 720, 0, 1]); private vpSet = false; private sc = new Int32Array([0, 0, 1280, 720]);
   private vk = new Float32Array(256 * 4); private pk = new Float32Array(224 * 4);
   private dk = new ArrayBuffer(672); private dki = new Int32Array(this.dk); private dku = new Uint32Array(this.dk); private dkf = new Float32Array(this.dk);
+  private vkU8 = new Uint8Array(this.vk.buffer); private pkU8 = new Uint8Array(this.pk.buffer); private dkU8 = new Uint8Array(this.dk);
   private vkOff = -1; private pkOff = -1;
   private bb = 0; private bbDepth = 0;
   // WebGPU
@@ -802,11 +803,11 @@ export class Player {
       this.submit(); this.beginPass();
     }
     const ualloc = (bytes: Uint8Array) => { const o = this.uoff; this.ustage.set(bytes, o); this.uoff = (o + bytes.length + 255) & ~255; return o; };
-    if (this.vkOff < 0) this.vkOff = ualloc(new Uint8Array(this.vk.buffer));
-    if (this.pkOff < 0) this.pkOff = ualloc(new Uint8Array(this.pk.buffer));
+    if (this.vkOff < 0) this.vkOff = ualloc(this.vkU8);
+    if (this.pkOff < 0) this.pkOff = ualloc(this.pkU8);
     this.dkf[160] = this.vp[2]; this.dkf[161] = this.vp[3]; this.dkf[162] = 1; this.dkf[163] = 0;
     this.dkf[164] = R[15] ? (R[24] & 255) / 255 : 0; this.dkf[165] = R[15] ? R[25] : 8;
-    const dkOff = ualloc(new Uint8Array(this.dk));
+    const dkOff = ualloc(this.dkU8);
     const p2 = this.pass!;
     void pass;
     p2.setPipeline(pipe);

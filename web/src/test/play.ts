@@ -46,6 +46,10 @@ canvas.width = Math.max(1, Math.floor(W));
 canvas.height = Math.max(1, Math.floor(H));
 canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;display:block;background:#000';
 document.body.append(canvas);
+if (q.get('fullscreen') === '1') {
+  const enterFs = () => { if (!document.fullscreenElement) void canvas.requestFullscreen?.().catch(() => {}); };
+  canvas.addEventListener('click', enterFs, { once: true });
+}
 const fit = () => {
   const dpr = devicePixelRatio || 1;
   const w = Math.max(1, Math.floor(innerWidth * dpr));
@@ -119,8 +123,12 @@ const net = q.has('net') ? (q.get('networker') === '0' ? attachNet : attachNetWo
 (globalThis as any).nfsu2Net = net;
 mainBurn(q, log);
 // Audio: ring registered as host kind 2; first click/key starts AudioContext.
-const { attachAudio } = await import('../audio/index');
-void attachAudio(p, { log }).then(audio => { (globalThis as any).prostreetAudio = () => audio.status(); }).catch(x => log(`audio: ${x}`));
+if (q.get('mute') !== '1') {
+  const { attachAudio } = await import('../audio/index');
+  void attachAudio(p, { log }).then(audio => { (globalThis as any).prostreetAudio = () => audio.status(); }).catch(x => log(`audio: ${x}`));
+} else {
+  log('[audio] muted via launch settings');
+}
 // Input: host kind 9, DirectInput scan codes + mouse buttons.
 const DIK: Record<string, number> = {
   Escape: 1, Digit1: 2, Digit2: 3, Digit3: 4, Digit4: 5, Digit5: 6, Digit6: 7, Digit7: 8, Digit8: 9, Digit9: 10, Digit0: 11,
@@ -141,10 +149,20 @@ void p.registered(9).then(({ ptr }) => {
     const tail = Atomics.load(u32, 268 / 4); const head = Atomics.load(u32, 264 / 4);
     if (tail - head < 128) { keys[272 + (tail % 128)] = ch; Atomics.store(u32, 268 / 4, tail + 1); }
   };
+  let keyMap: Record<string, string> = {};
+  try {
+    const raw = localStorage.getItem('ps_controls');
+    if (raw) {
+      const parsed = JSON.parse(raw) as Record<string, { code?: string; def?: string } | string>;
+      for (const v of Object.values(parsed)) {
+        if (typeof v === 'object' && v && v.code && v.def && v.code !== v.def) keyMap[v.code] = v.def;
+      }
+    }
+  } catch {}
   addEventListener('keydown', (e: KeyboardEvent) => {
     const target = e.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-    const k = DIK[e.code];
+    const k = DIK[keyMap[e.code] ?? e.code];
     if (k) set(k, true);
     if (e.key === 'Backspace') postChar(8);
     else if (e.key === 'Enter') postChar(13);
@@ -154,7 +172,7 @@ void p.registered(9).then(({ ptr }) => {
   addEventListener('keyup', (e: KeyboardEvent) => {
     const target = e.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-    const k = DIK[e.code]; if (k) { set(k, false); e.preventDefault(); }
+    const k = DIK[keyMap[e.code] ?? e.code]; if (k) { set(k, false); e.preventDefault(); }
   });
   addEventListener('blur', () => keys.subarray(0, 264).fill(0));
   canvas.addEventListener('mousedown', (e: MouseEvent) => set(256 + Math.min(e.button, 7), true));

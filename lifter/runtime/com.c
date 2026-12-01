@@ -371,6 +371,11 @@ uint32_t com_buf_data(uint32_t buf, uint32_t *len, uint32_t *fmt) {
 static uint32_t g_bb_w = 1280, g_bb_h = 720, g_backbuf, g_depth, g_cur_rt, g_cur_ds;
 static uint32_t dev_backbuffer(void) {
     if (!g_backbuf) {
+        const char *ew = getenv("NFSU2_WIDTH"), *eh = getenv("NFSU2_HEIGHT");
+        if (ew && eh && g_bb_w == 1280 && g_bb_h == 720) {
+            uint32_t w = (uint32_t)atoi(ew), h = (uint32_t)atoi(eh);
+            if (w >= 640 && w <= 8192 && h >= 480 && h <= 8192) { g_bb_w = w; g_bb_h = h; }
+        }
         g_backbuf = surf_new(g_bb_w, g_bb_h, 22, 0, 0); g_depth = surf_new(g_bb_w, g_bb_h, 75, 0, 0);
         if (g_backbuf) MR32(g_backbuf + R_USAGE) = 4;
         if (g_depth) MR32(g_depth + R_USAGE) = 2;
@@ -726,14 +731,16 @@ int com_call(CPU *c, uint32_t magic) {
                 fprintf(stderr, "  [D3D9] Present (frame %llu)  heap top %08x  t=%.1fs\n", (unsigned long long)s_present_frames, gh_brk(),
                         (double)(tn.tv_sec - t0.tv_sec) + (tn.tv_nsec - t0.tv_nsec) / 1e9);
             }
-            /* Pace the game at the display rate: nothing blocks in Present here, and
-             * unthrottled it ran some 1,200 frames a second.  PROSTREET_NOVSYNC=1
-             * turns the wait off. */
+            /* Pace the game at the display rate when no GPU command stream is
+             * already pacing Present (gpu_rec.c blocks at GR_MAX_AHEAD against
+             * the page's requestAnimationFrame).  PROSTREET_NOVSYNC=1 turns the
+             * wait off. */
             {
+                extern int gpu_rec_enabled(void);
                 static struct timespec s_next;
                 static int s_novsync = -1;
                 if (s_novsync < 0) s_novsync = getenv("PROSTREET_NOVSYNC") != NULL;
-                if (!s_novsync) {
+                if (!s_novsync && !gpu_rec_enabled()) {
                     struct timespec now; clock_gettime(CLOCK_MONOTONIC, &now);
                     if (s_next.tv_sec == 0 || now.tv_sec > s_next.tv_sec + 1) s_next = now;
                     s_next.tv_nsec += 16666667L;
