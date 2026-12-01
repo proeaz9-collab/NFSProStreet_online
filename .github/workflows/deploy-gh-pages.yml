@@ -40,6 +40,14 @@ jobs:
         working-directory: web
         run: npm ci
 
+      - name: Type-check web host
+        working-directory: web
+        run: npm run check
+
+      - name: Run web unit tests
+        working-directory: web
+        run: npm run test:fast
+
       - name: Build web application
         working-directory: web
         env:

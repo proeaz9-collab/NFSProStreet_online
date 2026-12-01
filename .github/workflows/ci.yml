@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, development]
+  push:
+    branches: [main, development]
+
+permissions:
+  contents: read
+
+jobs:
+  web-checks:
+    name: Web TypeScript & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: 'web/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Type-check web host
+        working-directory: web
+        run: npm run check
+
+      - name: Run unit tests
+        working-directory: web
+        run: npm run test:fast
+
+  runtime-tests:
+    name: Native Runtime Lifecycle Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and run runtime lifecycle tests
+        run: bash tests/build_runtime_lifecycle_test.sh
+
+  lifter-python-checks:
+    name: Lifter Python Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compile-check Python tools and scripts
+        run: python3 -m py_compile lifter/tools/*.py scripts/*.py
+
+      - name: Run fx_dump unit tests
+        run: python3 lifter/tools/fx_dump_test.py
