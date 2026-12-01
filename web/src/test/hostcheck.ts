@@ -14,7 +14,7 @@ const wasmUrl = q.get('wasm') ?? '/test/hostcheck.wasm';
 log(`loading wasm from ${wasmUrl}...`);
 let mod: WebAssembly.Module;
 try {
-  const resp = await fetch(wasmUrl);
+  const resp = await fetch(wasmUrl, { cache: 'no-cache' });
   if (!resp.ok) {
     throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
   }
@@ -270,6 +270,7 @@ function setupSaveUI(saveDirName: string) {
   };
 
   bar.append(title, btnExport, btnImport, btnSeed, btnAutoAlias, btnAutoDrive, btnReset, fileInput);
+  bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => b.blur()));
   document.body.append(bar);
 }
 setupSaveUI(saveDir);

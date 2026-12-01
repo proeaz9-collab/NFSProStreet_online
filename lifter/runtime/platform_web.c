@@ -120,7 +120,7 @@ void plat_input_poll(uint8_t *state, uint32_t size) {
             win32_post_char((uint32_t)ch);
             head++;
         }
-        *head_ptr = head;
+        __atomic_store_n(head_ptr, head, __ATOMIC_RELEASE);
     } else if (size == 16 || size == 20) {            /* DIMOUSESTATE(2): buttons from +12 */
         for (uint32_t i = 0; i < size - 12 && i < 8; i++) state[12 + i] |= __atomic_load_n(&keys[256 + i], __ATOMIC_RELAXED);
     }
