@@ -12,7 +12,7 @@ Last updated: 2026-11-26
 ## Current known state (verify before relying)
 
 - README reports boot reaches WinMain and asset loading/parsing, but attribute tree validation/message loop/D3D9 lifecycle remain blockers.
-- PR review workflow exists at `.github/workflows/opencode-pr-review.yml` (OpenCode OIDC, posts PR comment).
+- Automated PR review uses GitHub Copilot Code Review via repository ruleset targeting `main` and `development` (configured with `.github/copilot-instructions.md`).
 - PR #11 boot smoke test on 2026-11-26 still hit `SIGSEGV guest_va=0x00000022` at `sub_00530f60` eip `00531064`; dispatch-indirect guard did not execute in lifted function path.
 
 ## Do not store here
