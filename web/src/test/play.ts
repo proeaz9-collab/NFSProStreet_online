@@ -76,7 +76,15 @@ let loadT0 = 0;
 let r: Renderer | null = null;
 const p = await startProcess({
   module: mod, pool: +(q.get('pool') ?? 24), poolStart: q.get('poolstart') ? +q.get('poolstart')! : undefined, initialPages: q.get('pages') ? +q.get('pages')! : undefined,
-  cfg: { args: ['nfsu2', ...q.getAll('arg')], env: { HOME: '/save', NFSU2_DATA: '/data', ...env }, dataBase: '/data/', manifestUrl: '/data-manifest', saveDir },
+  cfg: {
+    args: ['nfsu2', ...q.getAll('arg')],
+    env: { HOME: '/save', NFSU2_DATA: '/data', ...env },
+    dataBase: q.get('database') ?? q.get('dataBase') ?? '/data/',
+    manifestUrl: q.get('manifest') ?? '/data-manifest',
+    saveDir,
+    dataPreopen: q.get('preopen') ?? undefined,
+    savePreopen: q.get('savepreopen') ?? undefined,
+  },
   onNote: log,
   onLog: (s, fd, tid) => {
     log(`[${tid}${fd === 2 ? '!' : ''}] ${s}`);
