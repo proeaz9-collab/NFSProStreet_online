@@ -31,6 +31,7 @@
 //               time (the loading screen to the race)
 // When the game exits the title becomes DONE (web/tools/run-page.mjs waits for it).
 import { startProcess } from '../host/process';
+import { readWasmHeaderPages, wasmImportedMemoryPages } from '../host/wasm-mem';
 import { attachRenderer, type Renderer } from '../gpu/index';
 import { attachNet } from '../net/index';
 import { attachNetWorker } from '../net/remote';
@@ -54,7 +55,25 @@ const fit = () => {
 addEventListener('resize', fit);
 document.addEventListener('fullscreenchange', fit);
 const t0 = performance.now();
-const mod = await WebAssembly.compileStreaming(fetch(q.get('wasm') ?? '/game.wasm'));
+const wasmUrl = q.get('wasm') ?? '/game.wasm';
+const resp = await fetch(wasmUrl, { cache: 'no-cache' });
+if (!resp.ok) throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+let mod: WebAssembly.Module;
+let declaredPages: number | undefined;
+const ct = resp.headers.get('content-type') ?? '';
+if (resp.body && ct.toLowerCase().includes('application/wasm')) {
+  const [s1, s2] = resp.body.tee();
+  const [compiled, pages] = await Promise.all([
+    WebAssembly.compileStreaming(new Response(s1, { status: resp.status, statusText: resp.statusText, headers: resp.headers })),
+    readWasmHeaderPages(s2),
+  ]);
+  mod = compiled;
+  if (pages !== null) declaredPages = pages;
+} else {
+  const buf = new Uint8Array(await resp.arrayBuffer());
+  declaredPages = wasmImportedMemoryPages(buf) ?? undefined;
+  mod = await WebAssembly.compile(buf);
+}
 log(`compiled in ${(performance.now() - t0).toFixed(0)} ms`);
 const saveDir = q.get('save') ?? 'save-play';
 if (q.has('fresh')) {
@@ -75,7 +94,8 @@ const bench = q.has('bench');
 let loadT0 = 0;
 let r: Renderer | null = null;
 const p = await startProcess({
-  module: mod, pool: +(q.get('pool') ?? 24), poolStart: q.get('poolstart') ? +q.get('poolstart')! : undefined, initialPages: q.get('pages') ? +q.get('pages')! : undefined,
+  module: mod, pool: +(q.get('pool') ?? 24), poolStart: q.get('poolstart') ? +q.get('poolstart')! : undefined,
+  initialPages: q.get('pages') ? +q.get('pages')! : undefined, declaredPages,
   cfg: {
     args: ['nfsu2', ...q.getAll('arg')],
     env: { HOME: '/save', NFSU2_DATA: '/data', ...env },
@@ -98,17 +118,103 @@ const p = await startProcess({
 const net = q.has('net') ? (q.get('networker') === '0' ? attachNet : attachNetWorker)(p, { name: q.get('net') || 'player', log }) : null;
 (globalThis as any).nfsu2Net = net;
 mainBurn(q, log);
-try {
-  const trace = q.get('trace');
-  r = await attachRenderer(p, canvas, { artifacts: q.get('artifacts') ?? undefined, dumpScale: q.get('dumpscale') ? +q.get('dumpscale')! : undefined, log,
-    trace: trace === 'dumps' ? 'dumps' : trace ? trace.split(',').map(Number) : undefined, logShaders: q.has('shaders'),
-    dumpTex: q.get('dumptex') ? q.get('dumptex')!.split(',').map(Number) : undefined,
-    watchTex: q.get('watchtex') ? q.get('watchtex')!.split(',').map(Number) : undefined, gpuTiming: q.has('gputime'),
-    direct: q.has('direct') ? q.get('direct') !== '0' : undefined, cssScale: q.get('cssscale') !== '0', noBC: q.get('bc') === '0', noASTC: q.get('astc') === '0', poke: q.has('poke') ? q.get('poke') !== '0' : undefined,
-    gpuBurn: +(q.get('gpuburn') ?? 0), maxInFlight: q.get('inflight') ? +q.get('inflight')! : undefined,
-    summaryMs: q.get('summary') ? +q.get('summary')! * 1000 : undefined, pixelated: q.get('pixelated') === '1',
-    pixelatedDump: q.get('pixelated') === 'dump', aniso: q.get('aniso') === '1', anisoDump: q.get('aniso') === 'dump' });
-} catch (x) { log(`renderer: ${x}`); }
+// Audio: ring registered as host kind 2; first click/key starts AudioContext.
+const { attachAudio } = await import('../audio/index');
+void attachAudio(p, { log }).then(audio => { (globalThis as any).prostreetAudio = () => audio.status(); }).catch(x => log(`audio: ${x}`));
+// Input: host kind 9, DirectInput scan codes + mouse buttons.
+const DIK: Record<string, number> = {
+  Escape: 1, Digit1: 2, Digit2: 3, Digit3: 4, Digit4: 5, Digit5: 6, Digit6: 7, Digit7: 8, Digit8: 9, Digit9: 10, Digit0: 11,
+  Minus: 12, Equal: 13, Backspace: 14, Tab: 15, KeyQ: 16, KeyW: 17, KeyE: 18, KeyR: 19, KeyT: 20, KeyY: 21, KeyU: 22,
+  KeyI: 23, KeyO: 24, KeyP: 25, BracketLeft: 26, BracketRight: 27, Enter: 28, ControlLeft: 29, KeyA: 30, KeyS: 31,
+  KeyD: 32, KeyF: 33, KeyG: 34, KeyH: 35, KeyJ: 36, KeyK: 37, KeyL: 38, Semicolon: 39, Quote: 40, Backquote: 41,
+  ShiftLeft: 42, Backslash: 43, KeyZ: 44, KeyX: 45, KeyC: 46, KeyV: 47, KeyB: 48, KeyN: 49, KeyM: 50, Comma: 51,
+  Period: 52, Slash: 53, ShiftRight: 54, NumpadMultiply: 55, AltLeft: 56, Space: 57, CapsLock: 58, F1: 59, F2: 60,
+  F3: 61, F4: 62, F5: 63, F6: 64, F7: 65, F8: 66, F9: 67, F10: 68, NumpadEnter: 156, ControlRight: 157, AltRight: 184,
+  Home: 199, ArrowUp: 200, PageUp: 201, ArrowLeft: 203, ArrowRight: 205, End: 207, ArrowDown: 208, PageDown: 209,
+  Insert: 210, Delete: 211,
+};
+void p.registered(9).then(({ ptr }) => {
+  const keys = new Uint8Array(p.memory.buffer, ptr, 512);
+  const u32 = new Uint32Array(p.memory.buffer, ptr, 128);
+  const set = (i: number, down: boolean) => Atomics.store(keys, i, down ? 0x80 : 0);
+  const postChar = (ch: number) => {
+    const tail = Atomics.load(u32, 268 / 4); const head = Atomics.load(u32, 264 / 4);
+    if (tail - head < 128) { keys[272 + (tail % 128)] = ch; Atomics.store(u32, 268 / 4, tail + 1); }
+  };
+  addEventListener('keydown', (e: KeyboardEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    const k = DIK[e.code];
+    if (k) set(k, true);
+    if (e.key === 'Backspace') postChar(8);
+    else if (e.key === 'Enter') postChar(13);
+    else if (e.key.length === 1) { const code = e.key.charCodeAt(0); if (code >= 32 && code <= 126) postChar(code); }
+    if (k) e.preventDefault();
+  });
+  addEventListener('keyup', (e: KeyboardEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    const k = DIK[e.code]; if (k) { set(k, false); e.preventDefault(); }
+  });
+  addEventListener('blur', () => keys.subarray(0, 264).fill(0));
+  canvas.addEventListener('mousedown', (e: MouseEvent) => set(256 + Math.min(e.button, 7), true));
+  addEventListener('mouseup', (e: MouseEvent) => set(256 + Math.min(e.button, 7), false));
+  log('[input] keyboard, text typing and mouse buttons go to the game');
+}).catch(x => log(`input: ${x}`));
+const usePsGpu = q.has('gpu') || env.PROSTREET_GPU === '1';
+let psStatsTimer: ReturnType<typeof setInterval> | null = null;
+if (usePsGpu) {
+  const adapter = await navigator.gpu?.requestAdapter();
+  if (!adapter) {
+    log('[gpu] no WebGPU adapter');
+  } else {
+    const dev = await adapter.requestDevice({
+      requiredFeatures: adapter.features.has('texture-compression-bc') ? ['texture-compression-bc'] : [],
+    });
+    (globalThis as any).prostreetGpuRefs = { adapter, dev };
+    const format = navigator.gpu.getPreferredCanvasFormat();
+    const ctx = q.get('gpu') === 'offscreen' ? null : canvas.getContext('webgpu')!;
+    ctx?.configure({ device: dev, format, alphaMode: 'opaque' });
+    const { Player } = await import('../psgpu/player');
+    void p.registered(10).then(({ ptr }) => {
+      const pl = new Player(dev, ctx, format, p.memory, ptr, log);
+      (globalThis as any).prostreetGpu = pl.stats;
+      (globalThis as any).prostreetShot = async () => {
+        const res = await pl.readBack();
+        if (!res) return null;
+        const oc = new OffscreenCanvas(res.w, res.h);
+        oc.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(res.px), res.w, res.h), 0, 0);
+        const b = await oc.convertToBlob({ type: 'image/png' });
+        return await new Promise<string>(resolve => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(fr.result as string);
+          fr.readAsDataURL(b);
+        });
+      };
+      const tick = () => {
+        pl.pump();
+        (globalThis as any).prostreetFrames = pl.stats.frames;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      psStatsTimer = setInterval(() => {
+        log(`[gpu] ${JSON.stringify({ ...pl.stats, notes: pl.stats.notes.length })}`);
+      }, 30000);
+    });
+  }
+} else {
+  try {
+    const trace = q.get('trace');
+    r = await attachRenderer(p, canvas, { artifacts: q.get('artifacts') ?? undefined, dumpScale: q.get('dumpscale') ? +q.get('dumpscale')! : undefined, log,
+      trace: trace === 'dumps' ? 'dumps' : trace ? trace.split(',').map(Number) : undefined, logShaders: q.has('shaders'),
+      dumpTex: q.get('dumptex') ? q.get('dumptex')!.split(',').map(Number) : undefined,
+      watchTex: q.get('watchtex') ? q.get('watchtex')!.split(',').map(Number) : undefined, gpuTiming: q.has('gputime'),
+      direct: q.has('direct') ? q.get('direct') !== '0' : undefined, cssScale: q.get('cssscale') !== '0', noBC: q.get('bc') === '0', noASTC: q.get('astc') === '0', poke: q.has('poke') ? q.get('poke') !== '0' : undefined,
+      gpuBurn: +(q.get('gpuburn') ?? 0), maxInFlight: q.get('inflight') ? +q.get('inflight')! : undefined,
+      summaryMs: q.get('summary') ? +q.get('summary')! * 1000 : undefined, pixelated: q.get('pixelated') === '1',
+      pixelatedDump: q.get('pixelated') === 'dump', aniso: q.get('aniso') === '1', anisoDump: q.get('aniso') === 'dump' });
+  } catch (x) { log(`renderer: ${x}`); }
+}
 const rz = /^(\d+(?:\.\d+)?):(\d+)x(\d+)$/.exec(q.get('resizeat') ?? '');
 if (rz) setTimeout(() => {
   canvas.width = +rz[2]; canvas.height = +rz[3];
@@ -134,6 +240,7 @@ const statTimer = setInterval(() => {
 }, 10000);
 const code = await p.exited;
 clearInterval(statTimer);
+if (psStatsTimer) clearInterval(psStatsTimer);
 if (r) { await r.flush(); const s = r.stats(); log(`[gpu] final: ${JSON.stringify(s)}`); }
 if (net) log(`NET ${JSON.stringify(net.stats())}`);
 log(`EXIT ${code}`); document.title = 'DONE';
