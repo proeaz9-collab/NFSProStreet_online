@@ -3,7 +3,6 @@ name: Build & Deploy WASM to R2
 on:
   push:
     branches:
-      - development
       - main
     paths:
       - 'lifter/**'
