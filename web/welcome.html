@@ -27,6 +27,7 @@
         --muted: #b8bcc2;
         --red: #e10600;
         --red-hot: #ff2a1f;
+        --accent-soft: #ff8a80;
         --white: #ffffff;
         --shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
         --max: 1180px;
@@ -262,8 +263,8 @@
       .tab-nav {
         --tab-height: 44px;
         display: flex;
-        justify-content: space-between;
-        /* gap: 8px; */
+        justify-content: flex-start;
+        gap: 6px;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         padding-bottom: 8px;
@@ -272,8 +273,11 @@
 
       .tab-link {
         flex: 0 0 auto;
-        /* width: max-content; */
-        padding: var(--tab-height) 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: var(--tab-height);
+        padding: 12px 18px;
         font:
           800 13px/1 "Arial Narrow",
           "Franklin Gothic Medium",
@@ -297,6 +301,11 @@
         color: var(--tab-active-text);
         background: var(--tab-active-bg);
         border-color: var(--red);
+      }
+
+      .tab-link:focus-visible {
+        outline: 2px solid var(--white);
+        outline-offset: -2px;
       }
 
       .tab-link.active {
@@ -464,6 +473,7 @@
         display: inline-flex;
         align-items: center;
         padding: 10px 14px;
+        font-family: inherit;
         font-size: 12px;
         font-weight: 800;
         letter-spacing: 0.1em;
@@ -472,11 +482,16 @@
         color: var(--text);
         background: rgba(255,255,255,0.04);
         border: 1px solid rgba(255,255,255,0.12);
+        cursor: pointer;
       }
-      .tab-action:hover, .tab-action:focus-visible {
+      .tab-action:hover:not(:disabled), .tab-action:focus-visible {
         background: rgba(225,6,0,0.14);
         border-color: rgba(255,59,48,0.35);
         color: #fff;
+      }
+      .tab-action:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
       }
       .tab-action.primary {
         background: rgba(225,6,0,0.16);
@@ -1144,7 +1159,7 @@
           <a href="#faq">FAQ</a>
           <a
             class="btn btn-primary"
-            href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/game/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=33139&amp;pool=24&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1"
+            href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=33139&amp;pool=24&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1"
             >Launch Game</a
           >
         </nav>
@@ -1169,7 +1184,7 @@
             <div class="hero-actions">
               <a
                 class="btn btn-primary"
-                href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/game/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=33139&amp;pool=24&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1"
+                href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=33139&amp;pool=24&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1"
                 >Launch Game</a
               >
               <a
@@ -1180,9 +1195,11 @@
                 >Source Code</a
               >
             </div>
-            <!-- <p class="warning">
-              The game is hosted and ready to play — no additional files needed.
-            </p> -->
+            <p class="warning">
+              <strong>Bring your own game files.</strong> You need a legally
+              owned copy of Need for Speed: ProStreet. This project does not
+              include or distribute copyrighted game assets.
+            </p>
           </div>
 
           <aside class="hero-panel" aria-label="Build status">
@@ -1226,20 +1243,20 @@
             <h2>Settings</h2>
           </div> -->
           <div class="tabs">
-            <div class="tab-nav">
-              <a class="tab-link active" data-tab="play">Play</a>
-              <a class="tab-link" data-tab="saves">Saves</a>
-              <a class="tab-link" data-tab="online">Online</a>
-              <a class="tab-link" data-tab="friends">Friends</a>
-              <a class="tab-link" data-tab="crews">Crews</a>
-              <a class="tab-link" data-tab="music">Music</a>
-              <a class="tab-link" data-tab="graphics">Graphics</a>
-              <a class="tab-link" data-tab="game">Game</a>
-              <a class="tab-link" data-tab="mods">Mods</a>
-              <a class="tab-link" data-tab="controls">Controls</a>
-              <a class="tab-link" data-tab="about">About</a>
+            <div class="tab-nav" role="tablist" aria-label="Game Dashboard">
+              <button type="button" class="tab-link active" role="tab" id="tab-btn-play" data-tab="play" aria-selected="true" aria-controls="tab-play" tabindex="0">Play</button>
+              <button type="button" class="tab-link" role="tab" id="tab-btn-saves" data-tab="saves" aria-selected="false" aria-controls="tab-saves" tabindex="-1">Saves</button>
+              <button type="button" class="tab-link" role="tab" id="tab-btn-online" data-tab="online" aria-selected="false" aria-controls="tab-online" tabindex="-1">Online</button>
+              <button type="button" class="tab-link" role="tab" id="tab-btn-friends" data-tab="friends" aria-selected="false" aria-controls="tab-friends" tabindex="-1">Friends</button>
+              <button type="button" class="tab-link" role="tab" id="tab-btn-crews" data-tab="crews" aria-selected="false" aria-controls="tab-crews" tabindex="-1">Crews</button>
+              <button type="button" class="tab-link" role="tab" id="tab-btn-music" data-tab="music" aria-selected="false" aria-controls="tab-music" tabindex="-1">Music</button>
+              <button type="button" class="tab-link" role="tab" id="tab-btn-graphics" data-tab="graphics" aria-selected="false" aria-controls="tab-graphics" tabindex="-1">Graphics</button>
+              <button type="button" class="tab-link" role="tab" id="tab-btn-game" data-tab="game" aria-selected="false" aria-controls="tab-game" tabindex="-1">Game</button>
+              <button type="button" class="tab-link" role="tab" id="tab-btn-mods" data-tab="mods" aria-selected="false" aria-controls="tab-mods" tabindex="-1">Mods</button>
+              <button type="button" class="tab-link" role="tab" id="tab-btn-controls" data-tab="controls" aria-selected="false" aria-controls="tab-controls" tabindex="-1">Controls</button>
+              <button type="button" class="tab-link" role="tab" id="tab-btn-about" data-tab="about" aria-selected="false" aria-controls="tab-about" tabindex="-1">About</button>
             </div>
-                        <div class="tab-content active" id="tab-play">
+            <div class="tab-content active" id="tab-play" role="tabpanel" aria-labelledby="tab-btn-play">
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Browser Session</p>
@@ -1261,15 +1278,15 @@
                   <p class="tab-box-title">Quick Actions</p>
                   <p class="tab-note">Open the game, manage saves, or check your controls before launching.</p>
                   <div class="tab-actions">
-                    <a class="tab-action primary" href="./index.html">Launch Game</a>
-                    <a class="tab-action tab-jump" href="#settings" data-tab="saves">Saves</a>
-                    <a class="tab-action tab-jump" href="#settings" data-tab="controls">Controls</a>
+                    <a class="tab-action primary" href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=33139&amp;pool=24&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1">Launch Game</a>
+                    <button type="button" class="tab-action tab-jump" data-tab="saves">Saves</button>
+                    <button type="button" class="tab-action tab-jump" data-tab="controls">Controls</button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-saves">
+            <div class="tab-content" id="tab-saves" role="tabpanel" aria-labelledby="tab-btn-saves" hidden>
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Local Data</p>
@@ -1283,15 +1300,15 @@
                   <p class="tab-box-title">Save Slots</p>
                   <div class="tab-empty">No save data found yet.</div>
                   <div class="tab-actions">
-                    <a class="tab-action" href="#" onclick="return false;">Import Save</a>
-                    <a class="tab-action" href="#" onclick="return false;">Export Save</a>
-                    <a class="tab-action" href="#" onclick="return false;">Delete Save</a>
+                    <button type="button" class="tab-action" disabled>Import Save</button>
+                    <button type="button" class="tab-action" disabled>Export Save</button>
+                    <button type="button" class="tab-action" disabled>Delete Save</button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-online">
+            <div class="tab-content" id="tab-online" role="tabpanel" aria-labelledby="tab-btn-online" hidden>
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Multiplayer</p>
@@ -1316,7 +1333,7 @@
               </div>
             </div>
 
-            <div class="tab-content" id="tab-friends">
+            <div class="tab-content" id="tab-friends" role="tabpanel" aria-labelledby="tab-btn-friends" hidden>
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Social</p>
@@ -1330,7 +1347,7 @@
                   <p class="tab-box-title">Community</p>
                   <p class="tab-note">Discord/community link placeholder. Add your real invite when ready.</p>
                   <div class="tab-actions">
-                    <a class="tab-action" href="#" onclick="return false;">Join Community</a>
+                    <button type="button" class="tab-action" disabled>Join Community</button>
                   </div>
                 </div>
                 <div class="tab-box">
@@ -1340,7 +1357,7 @@
               </div>
             </div>
 
-            <div class="tab-content" id="tab-crews">
+            <div class="tab-content" id="tab-crews" role="tabpanel" aria-labelledby="tab-btn-crews" hidden>
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Team Up</p>
@@ -1354,14 +1371,14 @@
                   <p class="tab-box-title">Your Crew</p>
                   <div class="tab-empty">You’re not in a crew yet.</div>
                   <div class="tab-actions">
-                    <a class="tab-action" href="#" onclick="return false;">Create Crew</a>
-                    <a class="tab-action" href="#" onclick="return false;">Join Crew</a>
+                    <button type="button" class="tab-action" disabled>Create Crew</button>
+                    <button type="button" class="tab-action" disabled>Join Crew</button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-music">
+            <div class="tab-content" id="tab-music" role="tabpanel" aria-labelledby="tab-btn-music" hidden>
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Soundtrack</p>
@@ -1379,15 +1396,15 @@
                 <div class="tab-box">
                   <p class="tab-box-title">Controls</p>
                   <div class="tab-actions">
-                    <a class="tab-action" href="#" onclick="return false;">Previous</a>
-                    <a class="tab-action primary" href="#" onclick="return false;">Shuffle</a>
-                    <a class="tab-action" href="#" onclick="return false;">Next</a>
+                    <button type="button" class="tab-action" disabled>Previous</button>
+                    <button type="button" class="tab-action primary" disabled>Shuffle</button>
+                    <button type="button" class="tab-action" disabled>Next</button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-graphics">
+            <div class="tab-content" id="tab-graphics" role="tabpanel" aria-labelledby="tab-btn-graphics" hidden>
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Visuals</p>
@@ -1407,7 +1424,7 @@
               </div>
             </div>
 
-            <div class="tab-content" id="tab-game">
+            <div class="tab-content" id="tab-game" role="tabpanel" aria-labelledby="tab-btn-game" hidden>
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Gameplay</p>
@@ -1427,13 +1444,13 @@
                   <p class="tab-box-title">Session</p>
                   <p class="tab-note">Session controls can be wired here when the runtime exposes them.</p>
                   <div class="tab-actions">
-                    <a class="tab-action" href="#" onclick="return false;">Quit Game</a>
+                    <button type="button" class="tab-action" disabled>Quit Game</button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-mods">
+            <div class="tab-content" id="tab-mods" role="tabpanel" aria-labelledby="tab-btn-mods" hidden>
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Customization</p>
@@ -1450,7 +1467,7 @@
               </div>
             </div>
 
-            <div class="tab-content" id="tab-controls">
+            <div class="tab-content" id="tab-controls" role="tabpanel" aria-labelledby="tab-btn-controls" hidden>
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Input</p>
@@ -1471,7 +1488,7 @@
               </div>
             </div>
 
-            <div class="tab-content" id="tab-about">
+            <div class="tab-content" id="tab-about" role="tabpanel" aria-labelledby="tab-btn-about" hidden>
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Project</p>
@@ -1502,7 +1519,7 @@
         </div>
       </section>
 
-      <!-- <section id="how">
+      <section id="how">
         <div class="wrap">
           <div class="section-title">
             <h2>Start <span>Line</span></h2>
@@ -1538,7 +1555,7 @@
             </article>
           </div>
         </div>
-      </section> -->
+      </section>
 
       <section>
         <div class="wrap split">
@@ -1553,7 +1570,9 @@
                 Desktop browser with WebGPU support gives the best chance of a
                 good run.
               </li>
-              <li>The game is hosted. just press LAUNCH GAME.</li>
+              <li>
+                You must provide your own legally obtained ProStreet game files.
+              </li>
               <li>
                 No game assets, binaries, or copyrighted content are hosted by
                 this project.
@@ -1576,15 +1595,15 @@
             <details>
               <summary>Do I need to install anything?</summary>
               <p>
-                No installer needed. Just open the link in a supported browser.
+                No installer. You need a supported browser and your own legal
+                copy of the game files.
               </p>
             </details>
             <details>
               <summary>Are game files included?</summary>
               <p>
-                <!-- No. Never. You must use files from your own legally owned copy
-                of Need for Speed: ProStreet. -->
-                The Game is hosted and ready to play.
+                No. Never. You must use files from your own legally owned copy
+                of Need for Speed: ProStreet.
               </p>
             </details>
             <details>
@@ -1656,7 +1675,7 @@
             </div>
             <a
               class="btn btn-primary"
-              href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/game/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=33139&amp;pool=24&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1"
+              href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=33139&amp;pool=24&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1"
               >Launch Game</a
             >
           </div>
@@ -1683,58 +1702,78 @@
     </footer>
 
     <script>
-      // Wire R2 endpoint: checks embedded default, localStorage, or ?r2=
+      // Use local serve-prostreet.mjs files on localhost (unless ?r2= is given); use R2 when hosted
       (() => {
-        const DEFAULT_R2_URL =
-          "https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev";
+        const DEFAULT_R2_URL = 'https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev';
         const q = new URLSearchParams(window.location.search);
-        const r2Query = q.get("r2");
-        if (r2Query) {
-          localStorage.setItem("ps_r2_endpoint", r2Query.replace(/\/+$/, ""));
+        const r2Query = q.get('r2');
+        const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+        if (r2Query && !isLocal) {
+          localStorage.setItem('ps_r2_endpoint', r2Query.replace(/\/+$/, ''));
         }
-        const r2Base = localStorage.getItem("ps_r2_endpoint") || DEFAULT_R2_URL;
-        if (r2Base) {
-          document
-            .querySelectorAll('a[href*="test/hostcheck.html"]')
-            .forEach((btn) => {
-              try {
-                const u = new URL(
-                  btn.getAttribute("href"),
-                  window.location.href,
-                );
-                u.searchParams.set("wasm", `${r2Base}/prostreet.wasm`);
-                u.searchParams.set("database", `${r2Base}/game/`);
-                u.searchParams.set("manifest", `${r2Base}/data-manifest.json`);
-                btn.setAttribute("href", u.pathname + u.search);
-              } catch {}
-            });
-        }
+        const r2Base = r2Query
+          ? r2Query.replace(/\/+$/, '')
+          : (isLocal ? '' : (localStorage.getItem('ps_r2_endpoint') || DEFAULT_R2_URL));
+
+        document.querySelectorAll('a[href*="test/hostcheck.html"]').forEach(btn => {
+          try {
+            const u = new URL(btn.getAttribute('href'), window.location.href);
+            if (r2Base) {
+              u.searchParams.set('wasm', `${r2Base}/prostreet.wasm`);
+              u.searchParams.set('database', `${r2Base}/`);
+              u.searchParams.set('manifest', `${r2Base}/data-manifest.json`);
+            } else {
+              u.searchParams.set('wasm', '/prostreet.wasm');
+              u.searchParams.set('database', '/data/');
+              u.searchParams.set('manifest', '/data-manifest');
+            }
+            btn.setAttribute('href', u.pathname + u.search);
+          } catch {}
+        });
       })();
     </script>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
-        const links = document.querySelectorAll(".tab-link[data-tab]");
-        const panels = document.querySelectorAll(".tab-content");
-        const jumps = document.querySelectorAll("[data-tab].tab-jump");
-        function activateTab(tab) {
+        const tabs = Array.from(document.querySelectorAll('.tab-link[role="tab"][data-tab]'));
+        const panels = Array.from(document.querySelectorAll('.tab-content[role="tabpanel"]'));
+        const jumps = document.querySelectorAll('[data-tab].tab-jump');
+
+        function activateTab(tab, focusTab = false) {
           if (!tab) return;
-          links.forEach(function (l) {
-            l.classList.toggle("active", l.getAttribute("data-tab") === tab);
+          tabs.forEach(function (t) {
+            const active = t.getAttribute('data-tab') === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.setAttribute('tabindex', active ? '0' : '-1');
+            if (active && focusTab) t.focus();
           });
           panels.forEach(function (p) {
-            p.classList.toggle("active", p.id === "tab-" + tab);
+            const active = p.id === 'tab-' + tab;
+            p.classList.toggle('active', active);
+            p.hidden = !active;
           });
         }
-        links.forEach(function (link) {
-          link.addEventListener("click", function (e) {
-            e.preventDefault();
-            activateTab(link.getAttribute("data-tab"));
+
+        tabs.forEach(function (tab, idx) {
+          tab.addEventListener('click', function () {
+            activateTab(tab.getAttribute('data-tab'));
+          });
+          tab.addEventListener('keydown', function (e) {
+            let nextIdx = -1;
+            if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = tabs.length - 1;
+            if (nextIdx >= 0) {
+              e.preventDefault();
+              activateTab(tabs[nextIdx].getAttribute('data-tab'), true);
+            }
           });
         });
+
         jumps.forEach(function (link) {
-          link.addEventListener("click", function (e) {
-            e.preventDefault();
-            activateTab(link.getAttribute("data-tab"));
+          link.addEventListener('click', function () {
+            activateTab(link.getAttribute('data-tab'), true);
           });
         });
       });

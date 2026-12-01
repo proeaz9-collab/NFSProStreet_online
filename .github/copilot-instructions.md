@@ -21,8 +21,13 @@ scripts/run_boot.sh artifacts/nfs.exe.unpacked 300
 Web:
 
 ```bash
-FULL=1 web/build.sh
-cd web && npm ci && node build.mjs
+cd web && npm ci && npm run check && npm run test:fast && npm run build
+```
+
+Runtime unit tests:
+
+```bash
+bash tests/build_runtime_lifecycle_test.sh
 ```
 
 ## Repository rules
@@ -45,3 +50,11 @@ cd web && npm ci && node build.mjs
 ## Custom agents
 
 Repository agents are defined in `.github/agents/*.agent.md`. Use the most specific agent for the task (runtime debug, lifter/shader, web port, docs/triage).
+
+## Code review focus
+
+When reviewing pull requests:
+- Flag any committed copyrighted assets, game data, binaries, extracted shaders, or generated `out/` files.
+- Check `lifter/runtime/` changes for compiler warnings (must build cleanly under `STRICT=1`), thread safety, and guest-pointer bounds checks.
+- Check `web/` changes for TypeScript safety (`npm run check`), COOP/COEP/CORP compatibility, remote R2 HTTP Range streaming correctness, and WASM memory constraints.
+- Check CI/CD workflow changes so GitHub secrets are never leaked or exposed to untrusted fork PRs, and verify that relevant tests are updated.
