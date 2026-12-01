@@ -1888,7 +1888,7 @@
           });
         }
 
-        document.querySelectorAll('a[href*="test/hostcheck.html"]').forEach(btn => {
+        document.querySelectorAll('a[href*="test/hostcheck.html"], a[href*="test/play.html"]').forEach(btn => {
           try {
             const u = new URL(btn.getAttribute('href'), window.location.href);
             if (r2Base) {
@@ -1900,6 +1900,8 @@
               u.searchParams.set('database', '/data/');
               u.searchParams.set('manifest', '/data-manifest');
             }
+            // Launch into the fullscreen canvas test page (no on-page log).
+            u.pathname = u.pathname.replace(/\/test\/hostcheck\.html$/, '/test/play.html');
             btn.setAttribute('href', u.pathname + u.search);
           } catch {}
         });

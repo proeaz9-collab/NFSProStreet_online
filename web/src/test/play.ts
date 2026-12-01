@@ -37,12 +37,22 @@ import { attachNetWorker } from '../net/remote';
 import { mainBurn } from './burn';
 const q = new URLSearchParams(location.search);
 const log = (s: string) => console.log(s);
-const W = +(q.get('w') ?? 1280), H = +(q.get('h') ?? 720);
-document.body.style.cssText = 'margin:0;background:#000;overflow:hidden';
+const W = +(q.get('w') ?? innerWidth * devicePixelRatio), H = +(q.get('h') ?? innerHeight * devicePixelRatio);
+document.documentElement.style.cssText = 'width:100%;height:100%;background:#000';
+document.body.style.cssText = 'margin:0;width:100%;height:100%;background:#000;overflow:hidden';
 const canvas = document.createElement('canvas');
-canvas.width = W; canvas.height = H;
-canvas.style.cssText = `width:${W / devicePixelRatio}px;height:${H / devicePixelRatio}px;display:block`;
+canvas.width = Math.max(1, Math.floor(W));
+canvas.height = Math.max(1, Math.floor(H));
+canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;display:block;background:#000';
 document.body.append(canvas);
+const fit = () => {
+  const dpr = devicePixelRatio || 1;
+  const w = Math.max(1, Math.floor(innerWidth * dpr));
+  const h = Math.max(1, Math.floor(innerHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+};
+addEventListener('resize', fit);
+document.addEventListener('fullscreenchange', fit);
 const t0 = performance.now();
 const mod = await WebAssembly.compileStreaming(fetch(q.get('wasm') ?? '/game.wasm'));
 log(`compiled in ${(performance.now() - t0).toFixed(0)} ms`);
@@ -95,6 +105,8 @@ const rz = /^(\d+(?:\.\d+)?):(\d+)x(\d+)$/.exec(q.get('resizeat') ?? '');
 if (rz) setTimeout(() => {
   canvas.width = +rz[2]; canvas.height = +rz[3];
   canvas.style.width = `${+rz[2] / devicePixelRatio}px`; canvas.style.height = `${+rz[3] / devicePixelRatio}px`;
+  removeEventListener('resize', fit);
+  document.removeEventListener('fullscreenchange', fit);
   log(`[play] canvas resized to ${rz[2]}x${rz[3]}`);
 }, +rz[1] * 1000);
 const da = +(q.get('detachat') ?? 0);
