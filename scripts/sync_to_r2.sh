@@ -59,6 +59,8 @@ if [[ -d "game" || -L "game" ]]; then
     --exclude "Support/**" \
     --exclude "Redist/**" \
     --exclude "PB/**" \
+    --include "nfsps.exe" \
+    --include "nfs.exe" \
     --exclude "*.exe" \
     --exclude "*.dll" \
     --exclude "*.jpg" \

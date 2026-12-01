@@ -29,6 +29,7 @@ function shouldExclude(rel, isDir) {
   if (norm.startsWith('game/')) {
     const base = path.basename(norm);
     if (base.startsWith('unins')) return true;
+    if (base === 'nfsps.exe' || base === 'nfs.exe') return false;
     if (['.exe', '.dll', '.jpg', '.ico', '.conf', '.manifest', '.pdf'].includes(path.extname(base).toLowerCase())) return true;
     if (EXCLUDE_AUDIO_LANGS.some(lang => base.includes(lang))) return true;
   }
