@@ -127,16 +127,21 @@
         backdrop-filter: blur(12px);
       }
 
+      .topbar {
+        --load-progress: 0%;
+      }
+
       .topbar::after {
         content: "";
         display: block;
         height: 3px;
         background: linear-gradient(
           90deg,
-          var(--red) 0 180px,
-          rgba(255, 255, 255, 0.8) 180px 184px,
-          transparent 184px
+          var(--red) 0 var(--load-progress),
+          rgba(255, 255, 255, 0.85) var(--load-progress) calc(var(--load-progress) + 4px),
+          rgba(255, 255, 255, 0.12) calc(var(--load-progress) + 4px) 100%
         );
+        transition: background 120ms linear;
       }
 
       .nav {
@@ -519,6 +524,39 @@
         color: #fff;
         background: linear-gradient(135deg, var(--red-hot), var(--red));
         box-shadow: 0 16px 36px rgba(225, 6, 0, 0.34);
+      }
+
+      .btn-primary[aria-disabled="true"] {
+        opacity: 0.45;
+        cursor: not-allowed;
+        pointer-events: none;
+        filter: saturate(0.6);
+        box-shadow: none;
+      }
+
+      .btn-primary[aria-disabled="true"]::after {
+        opacity: 0.4;
+      }
+
+      .load-status {
+        margin: 12px 0 0;
+        min-height: 1.4em;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #c8ced5;
+      }
+
+      .load-status[data-state="ready"] {
+        color: #9be28f;
+      }
+
+      .load-status[data-state="error"] {
+        color: #ff9a93;
+        text-transform: none;
+        letter-spacing: normal;
+        font-weight: 600;
       }
 
       .btn-primary::after {
@@ -1262,8 +1300,11 @@
             </p>
             <div class="hero-actions">
               <a
+                id="launch-game"
                 class="btn btn-primary"
                 href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=33140&amp;pool=24&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1"
+                aria-disabled="true"
+                tabindex="-1"
                 >Launch Game</a
               >
               <a
@@ -1274,6 +1315,7 @@
                 >Source Code</a
               >
             </div>
+            <p id="load-status" class="load-status" data-state="loading" aria-live="polite">Preparing game...</p>
             <p class="hero-credits">
               <span class="hero-credits-kicker">Credits</span>
               <strong>Contributors:</strong>
@@ -1820,6 +1862,32 @@
           ? r2Query.replace(/\/+$/, '')
           : (isLocal ? '' : (localStorage.getItem('ps_r2_endpoint') || DEFAULT_R2_URL));
 
+        const launchBtn = document.getElementById('launch-game');
+        const statusEl = document.getElementById('load-status');
+        const topbar = document.querySelector('.topbar');
+        const wasmUrl = r2Base ? `${r2Base}/prostreet.wasm` : '/prostreet.wasm';
+
+        const setProgress = (pct) => {
+          if (topbar) topbar.style.setProperty('--load-progress', `${Math.max(0, Math.min(100, pct))}%`);
+        };
+        const setStatus = (text, state = 'loading') => {
+          if (statusEl) { statusEl.textContent = text; statusEl.dataset.state = state; }
+        };
+        const enableLaunch = () => {
+          if (!launchBtn) return;
+          launchBtn.removeAttribute('aria-disabled');
+          launchBtn.removeAttribute('tabindex');
+          setProgress(100);
+          setStatus('Ready to launch', 'ready');
+        };
+
+        // Disable launch until essentials are preloaded/compiled.
+        if (launchBtn) {
+          launchBtn.addEventListener('click', (e) => {
+            if (launchBtn.getAttribute('aria-disabled') === 'true') e.preventDefault();
+          });
+        }
+
         document.querySelectorAll('a[href*="test/hostcheck.html"]').forEach(btn => {
           try {
             const u = new URL(btn.getAttribute('href'), window.location.href);
@@ -1835,6 +1903,51 @@
             btn.setAttribute('href', u.pathname + u.search);
           } catch {}
         });
+
+        // Preload essentials so Launch is enabled only when ready.
+        (async () => {
+          try {
+            setProgress(2);
+            setStatus(`Loading wasm from ${wasmUrl}...`);
+            const t0 = performance.now();
+            const resp = await fetch(wasmUrl, { cache: 'no-cache' });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+            const total = Number(resp.headers.get('content-length') || 0);
+            let bytes = 0;
+            let buf;
+            if (resp.body && total > 0) {
+              const reader = resp.body.getReader();
+              const chunks = [];
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                chunks.push(value);
+                bytes += value.byteLength;
+                const pct = 5 + (bytes / total) * 70;
+                setProgress(pct);
+                setStatus(`Loading wasm... ${(bytes / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB`);
+              }
+              buf = new Uint8Array(bytes);
+              let off = 0;
+              for (const c of chunks) { buf.set(c, off); off += c.byteLength; }
+            } else {
+              setProgress(35);
+              buf = new Uint8Array(await resp.arrayBuffer());
+            }
+            setProgress(78);
+            setStatus('Compiling wasm...');
+            await WebAssembly.compile(buf.buffer);
+            setProgress(95);
+            setStatus(`Compiled in ${(performance.now() - t0).toFixed(0)} ms`);
+            enableLaunch();
+          } catch (err) {
+            console.error('[welcome preload]', err);
+            setProgress(100);
+            setStatus(`Preload failed: ${err?.message || err}. You can still try Launch.`, 'error');
+            // Don't hard-block; allow user to try launch page anyway.
+            if (launchBtn) { launchBtn.removeAttribute('aria-disabled'); launchBtn.removeAttribute('tabindex'); }
+          }
+        })();
       })();
     </script>
     <script>
