@@ -616,21 +616,58 @@
         margin-bottom: 24px;
       }
 
-      .warning {
-        display: inline-flex;
-        gap: 12px;
-        align-items: flex-start;
+      .hero-credits {
+        margin: 0;
         max-width: 700px;
-        padding: 14px 16px;
-        background: rgba(0, 0, 0, 0.32);
-        border-left: 4px solid var(--red);
-        color: #dce2e8;
+        padding: 16px 18px;
+        border: 1px solid rgba(255, 59, 48, 0.28);
+        background: linear-gradient(
+          90deg,
+          rgba(225, 6, 0, 0.16),
+          rgba(8, 8, 10, 0.52) 55%
+        );
+        color: #d6dbe0;
         font-size: 14px;
-        line-height: 1.5;
+        line-height: 1.6;
+        position: relative;
       }
 
-      .warning strong {
+      .hero-credits::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(180deg, var(--red-hot), var(--red));
+      }
+
+      .hero-credits-kicker {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #ffd2ce;
+      }
+
+      .hero-credits strong {
         color: #fff;
+      }
+
+      .hero-credits a {
+        color: #fff;
+        font-weight: 800;
+        text-decoration: underline;
+        text-decoration-color: rgba(255, 138, 128, 0.55);
+        text-underline-offset: 2px;
+      }
+
+      .hero-credits a:hover,
+      .hero-credits a:focus-visible {
+        color: #ffd2ce;
+        text-decoration-color: rgba(255, 210, 206, 0.9);
       }
 
       .hero-panel {
@@ -1055,6 +1092,7 @@
         justify-content: space-between;
         gap: 20px;
         align-items: start;
+        flex-wrap: wrap;
       }
 
       .footer p {
@@ -1081,6 +1119,47 @@
       .footer-links a:hover,
       .footer-links a:focus-visible {
         color: #fff;
+      }
+
+      .footer-credits {
+        margin-top: 26px;
+        padding-top: 22px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .footer-credits h3 {
+        margin: 0 0 8px;
+        font:
+          900 13px/1 "Arial Black",
+          Impact,
+          sans-serif;
+        letter-spacing: 0.16em;
+        color: rgba(255, 255, 255, 0.55);
+        text-transform: uppercase;
+      }
+
+      .footer-credits p {
+        max-width: 980px;
+        margin: 0 0 10px;
+        font-size: 13px;
+        color: #aeb5bc;
+        line-height: 1.6;
+      }
+
+      .footer-credits p:last-child {
+        margin-bottom: 0;
+      }
+
+      .footer-credits a {
+        color: #d7dde3;
+        text-decoration: underline;
+        text-decoration-color: rgba(255, 255, 255, 0.25);
+      }
+
+      .footer-credits a:hover,
+      .footer-credits a:focus-visible {
+        color: #fff;
+        text-decoration-color: rgba(255, 255, 255, 0.7);
       }
 
       @media (max-width: 980px) {
@@ -1195,10 +1274,13 @@
                 >Source Code</a
               >
             </div>
-            <p class="warning">
-              <strong>Bring your own game files.</strong> You need a legally
-              owned copy of Need for Speed: ProStreet. This project does not
-              include or distribute copyrighted game assets.
+            <p class="hero-credits">
+              <span class="hero-credits-kicker">Credits</span>
+              <strong>Contributors:</strong>
+              <a href="https://github.com/uvindusl" target="_blank" rel="noopener noreferrer">Uvindu Sankalpa</a>,
+              <a href="https://github.com/vitorinii" target="_blank" rel="noopener noreferrer">Vitorini</a>,
+              and
+              <a href="https://github.com/HarinduVihan" target="_blank" rel="noopener noreferrer">Harindu Vihan</a>.
             </p>
           </div>
 
@@ -1692,12 +1774,35 @@
         </p>
         <div class="footer-links">
           <a
-            href="https://github.com/uvindusl/NFSProStreet_online"
+            href="https://github.com/uvindusl/nfsprostree-recompile"
             target="_blank"
             rel="noopener noreferrer"
             >GitHub</a
           >
         </div>
+      </div>
+      <div class="wrap footer-credits" aria-label="Credits">
+        <h3>Credits</h3>
+        <p>
+          <strong>Contributors:</strong>
+          <a href="https://github.com/uvindusl" target="_blank" rel="noopener noreferrer">Uvindu Sankalpa</a>,
+          <a href="https://github.com/vitorinii" target="_blank" rel="noopener noreferrer">Vitorini</a>,
+          and
+          <a href="https://github.com/HarinduVihan" target="_blank" rel="noopener noreferrer">Harindu Vihan</a>.
+        </p>
+        <p>
+          Built on the recompilation work of
+          <a href="https://github.com/th0mk/nfsu2-web" target="_blank" rel="noopener noreferrer">th0mk/nfsu2-web</a>
+          and
+          <a href="https://github.com/TalhaMudo/NFSU2Recomp" target="_blank" rel="noopener noreferrer">Talha Müderrisoğlu's NFSU2Recomp</a>,
+          with inspiration from
+          <a href="https://github.com/N64Recomp/N64Recomp" target="_blank" rel="noopener noreferrer">N64: Recompiled</a>
+          and
+          <a href="https://github.com/hedge-dev/XenonRecomp" target="_blank" rel="noopener noreferrer">XenonRecomp</a>.
+          See
+          <a href="https://github.com/uvindusl/nfsprostree-recompile/blob/development/THIRD_PARTY.md" target="_blank" rel="noopener noreferrer">THIRD_PARTY.md</a>
+          for full notices.
+        </p>
       </div>
     </footer>
 
