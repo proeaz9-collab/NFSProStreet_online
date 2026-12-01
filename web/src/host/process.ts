@@ -12,6 +12,7 @@ export interface ProcessOptions {
   pool?: number;                         // game-thread workers at most (started as threads need them; default 24)
   poolStart?: number;                    // ... and at first (default POOL_START)
   initialPages?: number;                 // wasm pages (64 KiB) of the shared memory at start
+  declaredPages?: number;                // declared imported memory minimum parsed from wasm header
   /** the page holds the memory's buffer only, not the WebAssembly.Memory (memory.ts; default: in WebKit) */
   memoryOffPage?: boolean;
   onLog?: (s: string, fd: number, tid: number) => void;
@@ -53,7 +54,7 @@ function memoryPagesOf(mod: WebAssembly.Module): number | null {
     const s = WebAssembly.Module.customSections(mod, name);
     if (s.length) return new DataView(s[0]).getUint32(0, true);
   }
-  return 33139; // ProStreet default minimum (GUEST_END 2GB + runtime data)
+  return 33140; // ProStreet fallback minimum (GUEST_END 2GB + runtime data)
 }
 
 /** Game-thread workers: POOL_START at first, then as threads take them so that POOL_SPARE stay idle, up to the pool's
@@ -73,7 +74,7 @@ export async function startProcess(o: ProcessOptions): Promise<GameProcess> {
   const cfg: BootConfig = { ...o.cfg, env: { ...tzEnv(), ...o.cfg.env } };
   // which movies the I/O worker opens (the page decides before the game starts: shell.ts; a test page here)
   cfg.env.NFSU2_MOVIE_CODEC = await movieCodec(cfg.env);
-  const declared = memoryPagesOf(o.module) ?? 33139;
+  const declared = o.declaredPages ?? memoryPagesOf(o.module) ?? 33140;
   const initial = Math.max(o.initialPages ?? declared, declared);
   // the build's size, able to grow to 4 GB, or not growing where the browser refuses that (memory.ts); on a computer
   // 2 GB first, for the guest heap's window (NFSU2_HEAP_WINDOW=1: app/shell.ts, or a test page's env); the log says which

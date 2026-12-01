@@ -1,6 +1,7 @@
 // Host self-test page: runs a test module (?wasm=...) through the real host
 // (pool, I/O worker, mounts) and reports its output; title becomes DONE.
 import { startProcess } from '../host/process';
+import { readWasmHeaderPages, wasmImportedMemoryPages } from '../host/wasm-mem';
 import { attachNet } from '../net/index';
 import { attachNetWorker } from '../net/remote';
 import { mainBurn } from './burn';
@@ -13,12 +14,26 @@ const t0 = performance.now();
 const wasmUrl = q.get('wasm') ?? '/test/hostcheck.wasm';
 log(`loading wasm from ${wasmUrl}...`);
 let mod: WebAssembly.Module;
+let declaredPages: number | undefined;
 try {
   const resp = await fetch(wasmUrl, { cache: 'no-cache' });
   if (!resp.ok) {
     throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
   }
-  mod = await WebAssembly.compileStreaming(resp);
+  const ct = resp.headers.get('content-type') ?? '';
+  if (resp.body && ct.toLowerCase().includes('application/wasm')) {
+    const [s1, s2] = resp.body.tee();
+    const [compiled, pages] = await Promise.all([
+      WebAssembly.compileStreaming(new Response(s1, { status: resp.status, statusText: resp.statusText, headers: resp.headers })),
+      readWasmHeaderPages(s2),
+    ]);
+    mod = compiled;
+    if (pages !== null) declaredPages = pages;
+  } else {
+    const buf = new Uint8Array(await resp.arrayBuffer());
+    declaredPages = wasmImportedMemoryPages(buf) ?? undefined;
+    mod = await WebAssembly.compile(buf);
+  }
   log(`compiled in ${(performance.now() - t0).toFixed(0)} ms`);
 } catch (err) {
   log(`\n❌ Error loading WASM binary (${wasmUrl}):\n${err}`);
@@ -275,7 +290,9 @@ function setupSaveUI(saveDirName: string) {
 }
 setupSaveUI(saveDir);
 const p = await startProcess({
-  module: mod, pool: +(q.get('pool') ?? 24), initialPages: q.get('pages') ? +q.get('pages')! : undefined,
+  module: mod, pool: +(q.get('pool') ?? 24),
+  initialPages: q.get('pages') ? +q.get('pages')! : undefined,
+  declaredPages,
   cfg: { args: ['nfsu2', ...(q.getAll('arg'))], env: allEnv, dataBase: q.get('database') ?? '/data/', manifestUrl: q.get('manifest') ?? `/data-manifest?t=${Date.now()}`, saveDir: saveDir,
          dataPreopen: q.get('preopen') ?? undefined, savePreopen: q.get('savepreopen') ?? undefined },
   onLog: (s, fd, tid) => log(`[${tid}${fd === 2 ? '!' : ''}] ${s}`),
