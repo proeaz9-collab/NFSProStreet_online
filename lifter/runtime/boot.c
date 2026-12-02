@@ -1145,6 +1145,13 @@ int main(int argc, char **argv) {
      *               each; the sky layers sub_00754700 names).  A race drew them
      *               while its track loaded and sub_0053a220 read through the
      *               dead geometry
+     *   0x00aeb754  the sky's environment-map texture (set by sub_00754700 at
+     *               0x754887 for skies that have one) and 0x00bfbeb8, the
+     *               texture sub_00754610 falls back to (set when the texture
+     *               keyed 0x66994f4a registers, 0x1a0093f).  Both 0 in the
+     *               executable.  On a track whose sky has no environment map
+     *               (Autopolis, Chicago, Shuto) the dump's texture was used,
+     *               and sub_004b9790 called through its dead vtable
      *   0x00ab27d8  object sub_0062cce0 reads at +0x108 while a frame is built
      *   0x00bfbcac  node pool behind sub_004313f0, created on first use when null
      *   0x00aba54c  instance count of the input system (1 in the dump): its
@@ -1211,7 +1218,7 @@ int main(int argc, char **argv) {
     {
         static const uint32_t dead[] = { 0x00ab27dcu, 0x00a83bccu, 0x00ab27d8u, 0x00bfbcacu,
                                          0x00aba54cu, 0x00b34598u, 0x00ad07bcu, 0x00acfa6cu,
-                                         0x00a83be4u, 0x00a83bfcu };
+                                         0x00a83be4u, 0x00a83bfcu, 0x00aeb754u, 0x00bfbeb8u };
         for (unsigned i = 0; i < sizeof dead / sizeof *dead; i++)
             if (mem_is_committed(dead[i])) MR32(dead[i]) = 0;
     }
