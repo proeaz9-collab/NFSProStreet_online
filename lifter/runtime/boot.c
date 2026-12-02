@@ -537,12 +537,20 @@ static int parse_hex_u32(const char *s, const char **end, uint32_t *out);
  *       dump points it at the dumped process's pool, whose free slots were
  *       gone: when the career's first race loaded, sub_00433c90 returned NULL
  *       and sub_00737e80 wrote through it.
+ *   0x00b32ff4-0x00b33004 and 0x00a8b020-0x00a8b038: the getaddrinfo shim
+ *       (wspiapi.h's WspiapiLoad, sub_00811ef0): its loaded flag and cached
+ *       pointers, and its table of {name, function} for getaddrinfo,
+ *       getnameinfo and freeaddrinfo.  The dump holds the ws2_32.dll
+ *       addresses the dumped process resolved (0x7b70e560...), and LAN Play
+ *       called one (sub_00828070).  Restored, the shim resolves again;
+ *       LoadLibrary finds nothing here, so the table keeps the executable's
+ *       own legacy implementations (0x811adb, 0x811d55, 0x811aa2).
  * More ranges for experiments: PROSTREET_RESTORE="0xLO-0xHI[,...]". */
 static void restore_original_ranges(void) {
     if (!g_orig_data) return;
     char ranges[512];
     const char *env = getenv("PROSTREET_RESTORE");
-    snprintf(ranges, sizeof ranges, "0x00a63d38-0x00a644b8,0x00acd8fc-0x00acd900,0x00ab15ec-0x00ab15fc,0x00ab286c-0x00ab2870,0x00abb510-0x00abb514,0x00bfbc98-0x00bfbca0,0x00b4d8e8-0x00b4d8ec,0x00b4197c-0x00b41980,0x00b41dac-0x00b41dc8,0x00ab2e70-0x00ab4950,0x0100e0b0-0x0100e440,0x00ae3320-0x00ae3350,0x00bfbec4-0x00bfbef0,0x00acfa44-0x00acfa48%s%s",
+    snprintf(ranges, sizeof ranges, "0x00a63d38-0x00a644b8,0x00acd8fc-0x00acd900,0x00ab15ec-0x00ab15fc,0x00ab286c-0x00ab2870,0x00abb510-0x00abb514,0x00bfbc98-0x00bfbca0,0x00b4d8e8-0x00b4d8ec,0x00b4197c-0x00b41980,0x00b41dac-0x00b41dc8,0x00ab2e70-0x00ab4950,0x0100e0b0-0x0100e440,0x00ae3320-0x00ae3350,0x00bfbec4-0x00bfbef0,0x00acfa44-0x00acfa48,0x00b32ff4-0x00b33004,0x00a8b020-0x00a8b038%s%s",
              (env && *env) ? "," : "", (env && *env) ? env : "");
     uint32_t lo = g_orig_lo, hi = g_orig_lo + g_orig_size;
     const char *p = ranges;

@@ -1573,10 +1573,19 @@ int win32_call(CPU *c, uint32_t idx) {
         r = (uint32_t)atoi(gs(A(0)));
     } else if (str_eq(n, "atof")) {
         x87_push(c, atof(gs(A(0))));
-    } else if (str_eq(n, "strtol")) {
-        r = (uint32_t)strtol(gs(A(0)), 0, (int)A(2));
-    } else if (str_eq(n, "strtoul")) {
-        r = (uint32_t)strtoul(gs(A(0)), 0, (int)A(2));
+    } else if (str_eq(n, "strtol") || str_eq(n, "strtoul")) {
+        /* (str, endptr, base) with MSVC's 32-bit results; the end pointer is
+         * written back (the legacy getaddrinfo, sub_00811adb, reads it) */
+        const char *s = gs(A(0));
+        char *end = (char *)s;
+        if (str_eq(n, "strtol")) {
+            long long v = strtoll(s, &end, (int)A(2));
+            r = (uint32_t)(int32_t)(v > INT32_MAX ? INT32_MAX : v < INT32_MIN ? INT32_MIN : v);
+        } else {
+            unsigned long long v = strtoull(s, &end, (int)A(2));
+            r = v > UINT32_MAX ? UINT32_MAX : (uint32_t)v;
+        }
+        if (A(1) && mem_is_committed(A(1))) MR32(A(1)) = A(0) ? A(0) + (uint32_t)(end - s) : 0;
     } else if (str_eq(n, "_ltoa")) {
         char buf[40]; snprintf(buf, sizeof buf, "%ld", (long)(int32_t)A(0));
         strcpy(((char *)(g_mem + A(1))), buf); r = A(1);
