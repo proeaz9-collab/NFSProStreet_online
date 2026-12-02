@@ -2690,8 +2690,44 @@ int win32_call(CPU *c, uint32_t idx) {
             'B','N','M', 0xbc, 0xbe, 0xbf, 0x10, 0x6a, 0x12, 0x20, 0x14, 0x70, 0x71, 0x72, 0x73, 0x74,
             0x75, 0x76, 0x77, 0x78, 0x79, 0x90, 0x91, 0x24, 0x26, 0x21, 0x6d, 0x25, 0x0c, 0x27, 0x6b, 0x23,
             0x28, 0x22, 0x2d, 0x2e, 0, 0, 0, 0x7a, 0x7b };
-        uint32_t code = A(0) & 0xffu;
-        r = (A(1) == 1 || A(1) == 3) && code < sizeof vk ? vk[code] : 0;
+        /* 0/4: virtual key to scan code; 2: virtual key to its unshifted
+         * character */
+        static const char oem[][2] = { {(char)0xba,';'}, {(char)0xbb,'='}, {(char)0xbc,','}, {(char)0xbd,'-'},
+            {(char)0xbe,'.'}, {(char)0xbf,'/'}, {(char)0xc0,'`'}, {(char)0xdb,'['}, {(char)0xdc,'\\'},
+            {(char)0xdd,']'}, {(char)0xde,'\''} };
+        uint32_t code = A(0) & 0xffu, type = A(1);
+        r = 0;
+        if (type == 1 || type == 3) r = code < sizeof vk ? vk[code] : 0;
+        else if (type == 0 || type == 4) { for (uint32_t i = 1; i < sizeof vk; i++) if (vk[i] == code) { r = i; break; } }
+        else if (type == 2) {
+            if ((code >= 'A' && code <= 'Z') || (code >= '0' && code <= '9') || code == ' ') r = code;
+            else if (code >= 0x60 && code <= 0x69) r = '0' + (code - 0x60);
+            else for (size_t i = 0; i < sizeof oem / sizeof oem[0]; i++) if ((uint8_t)oem[i][0] == code) { r = (uint8_t)oem[i][1]; break; }
+        }
+    } else if (str_eq(n, "ToUnicode")) {
+        /* (vk, scan, keystate[256], buf, cch, flags): the character the key
+         * types on a US layout.  The controls screen names letter and digit
+         * keys this way (sub_006a53e0); without it N (nitrous) and the A/Z
+         * secondary gas and brake keys showed blank. */
+        static const struct { uint8_t vk; char c, sc; } oemk[] = {
+            {0xba,';',':'}, {0xbb,'=','+'}, {0xbc,',','<'}, {0xbd,'-','_'}, {0xbe,'.','>'}, {0xbf,'/','?'},
+            {0xc0,'`','~'}, {0xdb,'[','{'}, {0xdc,'\\','|'}, {0xdd,']','}'}, {0xde,'\'','"'} };
+        static const char shdig[] = ")!@#$%^&*(";
+        uint32_t vkc = A(0) & 0xffu, ks = A(2), buf = A(3), cch = A(4);
+        int shift = ks && mem_is_committed(ks + 0x10u) && (MR8(ks + 0x10u) & 0x80u);
+        int caps = ks && mem_is_committed(ks + 0x14u) && (MR8(ks + 0x14u) & 1u);
+        uint32_t ch = 0;
+        if (vkc >= 'A' && vkc <= 'Z') ch = (shift != caps) ? vkc : vkc + 0x20u;
+        else if (vkc >= '0' && vkc <= '9') ch = shift ? (uint8_t)shdig[vkc - '0'] : vkc;
+        else if (vkc >= 0x60 && vkc <= 0x69) ch = '0' + (vkc - 0x60);
+        else if (vkc == 0x20) ch = ' ';
+        else for (size_t i = 0; i < sizeof oemk / sizeof oemk[0]; i++) if (oemk[i].vk == vkc) { ch = (uint8_t)(shift ? oemk[i].sc : oemk[i].c); break; }
+        r = 0;
+        if (ch && buf && cch >= 1 && mem_is_committed(buf + 1u)) {
+            MR8(buf) = (uint8_t)ch; MR8(buf + 1u) = 0;
+            if (cch >= 2 && mem_is_committed(buf + 3u)) { MR8(buf + 2u) = 0; MR8(buf + 3u) = 0; }
+            r = 1;
+        }
     } else if (str_eq(n, "GetActiveWindow") || str_eq(n, "GetForegroundWindow")) {
         r = g_hwnd ? g_hwnd : 0x00B00001u;
     } else if (str_eq(n, "Direct3DCreate9")) {

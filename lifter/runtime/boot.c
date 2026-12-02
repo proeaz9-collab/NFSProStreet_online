@@ -78,6 +78,16 @@ static void *guest_main(void *arg) {
     guest_call(c, 0x00959690u);
     c->esp = STACK_HI - 0x1000u;
 
+    /* Default keyboard bindings (52-byte entries from 0x00a5df80: primary
+     * scan code +0, secondary used +8, secondary scan code +12), read for a
+     * new profile and by the controls screen's Defaults.  Handbrake's only
+     * key is Numpad 0, which laptop and Mac keyboards lack: give it Space as
+     * its secondary, and move Clutch from Space to Left Alt (Option). */
+    if (MR32(0x00a5e050u) == 0x52u && MR32(0x00a5e058u) == 0 && MR32(0x00a5e0ecu + 0x34u) == 0x39u) {
+        MR32(0x00a5e058u) = 1; MR32(0x00a5e05cu) = 0x39u;      /* handbrake: Numpad 0, Space */
+        MR32(0x00a5e120u) = 0x38u;                             /* clutch: Left Alt */
+    }
+
     fprintf(stderr, "boot: calling entry 0x%08x  esp=0x%08x  teb=0x%08x\n",
             ENTRY_VA, c->esp, TEB_BASE);
 
