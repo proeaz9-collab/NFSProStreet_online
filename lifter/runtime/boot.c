@@ -1264,6 +1264,20 @@ int main(int argc, char **argv) {
         }
     }
 
+    /* The network library's std::list at 0x00b33a44 (head +4, size +8): its
+     * head node lived in the dumped heap and the pass above cleared the
+     * pointer, so leaving LAN Play walked a NULL head (sub_0081d1a0).  A
+     * fresh empty head, as the static constructor would make. */
+    if (mem_is_committed(0x00b33a4c)) {
+        uint32_t head = gh_alloc(0x20, 1, 16);
+        if (head) {
+            MR32(head) = head;
+            MR32(head + 4) = head;
+            MR32(0x00b33a48) = head;
+            MR32(0x00b33a4c) = 0;
+        }
+    }
+
     /* Initialize DisplayDevice and RenderParams singletons */
     if (mem_is_committed(0x00ac6ed4)) {
         uint32_t dev = MR32(0x00ac6ed4);
