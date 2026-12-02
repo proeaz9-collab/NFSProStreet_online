@@ -5,6 +5,7 @@
  * PROSTREET_GAMEFIXES=0 turns them all off. */
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdatomic.h>
 #include "cpu.h"
 #include "rt.h"
 
@@ -75,6 +76,23 @@ int gamefix_hook(CPU *c, uint32_t ip) {
                 pool, MR32(sp + 8), MR32(sp + 12), MR32(sp + 16), MR32(sp + 20), MR32(sp + 24));
         return 1;
     }
+    /* Not a game bug: the render command queue between the game thread and the
+     * render thread (0x00ffc9f0: count +0, executed +4, write pointer +0x14,
+     * read pointer +0x18).  sub_006d1590 copies a command, stores its function
+     * and size, then publishes it (write pointer, count++); sub_006d15e0 checks
+     * the count and pointers, then reads the function.  x86 keeps those
+     * stores in order for the other thread; an ARM host (the VM, Apple
+     * Silicon, a browser's wasm threads) need not, and the render thread
+     * called a NULL command while a Race Day hub loaded.  A release fence
+     * before the publish and an acquire fence before the read restore the
+     * order the code relies on.  Always on (PROSTREET_GAMEFIXES does not
+     * apply). */
+    case HOOK_SITE(0x006d15d2):
+        atomic_thread_fence(memory_order_release);
+        return 1;
+    case HOOK_SITE(0x006d1607):
+        atomic_thread_fence(memory_order_acquire);
+        return 1;
     /* Not a fix: the chunk loader (sub_006d2c70) asserts with mov [0],0 when
      * no handler accepts a chunk; say which chunk before it does. */
     case HOOK_SITE(0x006d2d23):
