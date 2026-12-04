@@ -119,7 +119,31 @@ const p = await startProcess({
   },
 });
 // ?networker=0: the link on the page's main thread (attachNet) instead of its worker (attachNetWorker, as the app)
-const net = q.has('net') ? (q.get('networker') === '0' ? attachNet : attachNetWorker)(p, { name: q.get('net') || 'player', log }) : null;
+let coopHud: HTMLDivElement | null = null;
+let coopRoom = '', coopPeers: { name: string; car?: string }[] = [], allPeers: { name: string; self: boolean }[] = [], coopStatus = 'Connecting...';
+const renderCoopHud = () => {
+  if (!coopHud) return;
+  if (coopRoom) {
+    const list = coopPeers.length ? coopPeers.map(x => `${x.name}${x.car ? ` (${x.car})` : ''}`).join(', ') : 'Waiting...';
+    coopHud.textContent = `${coopStatus} · ${coopRoom} · ${list}`;
+  } else {
+    const others = allPeers.filter(x => !x.self).map(x => x.name);
+    coopHud.textContent = others.length ? `${coopStatus} · Online (${others.length + 1}): ${others.join(', ')}` : `${coopStatus} · Solo`;
+  }
+};
+if (q.has('net')) {
+  coopHud = document.createElement('div');
+  coopHud.style.cssText = 'position:fixed;top:10px;right:12px;z-index:20;padding:6px 12px;font:600 12px/1.3 system-ui,sans-serif;color:#eef2f7;background:rgba(10,13,18,0.72);border:1px solid rgba(255,255,255,0.16);border-radius:999px;pointer-events:none;backdrop-filter:blur(6px)';
+  document.body.append(coopHud);
+  renderCoopHud();
+}
+const net = q.has('net') ? (q.get('networker') === '0' ? attachNet : attachNetWorker)(p, {
+  name: q.get('net') || 'player',
+  log,
+  onPeers: (peers) => { allPeers = peers; const self = peers.find(x => x.self); coopStatus = self ? `Co-op ${self.vip}` : 'Co-op Online'; renderCoopHud(); },
+  onLobby: (json) => { try { const m = JSON.parse(json); if (m.t === 'join_event') coopRoom = m.room || ''; else if (m.t === 'leave_event') coopRoom = ''; renderCoopHud(); } catch {} },
+  onCoop: (json) => { try { const m = JSON.parse(json); if (m.t === 'room_peers') { coopRoom = m.room || ''; coopPeers = Array.isArray(m.peers) ? m.peers : []; renderCoopHud(); } } catch {} },
+}) : null;
 (globalThis as any).nfsu2Net = net;
 mainBurn(q, log);
 // Audio: ring registered as host kind 2; first click/key starts AudioContext.

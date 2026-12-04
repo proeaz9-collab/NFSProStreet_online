@@ -1621,7 +1621,13 @@ void dispatch_indirect(CPU *c, uint32_t addr) {
             } else {
                 /* garbage in the import range: an unbuilt audio module entry
                  * is skipped like the others (foreign_code_call) */
-                if (foreign_code_call(c, addr)) return;
+                if (addr == 0u && mem_is_committed(c->esp) && MR32(c->esp) == 0x00810849u) {
+        c->eax = 0;
+        POP32(c->eip);
+        c->esp += 4u;
+        return;
+    }
+    if (foreign_code_call(c, addr)) return;
                 fprintf(stderr, "\n*** bad import index %u (addr %08x, return %08x)\n", idx, addr,
                         mem_is_committed(c->esp) ? MR32(c->esp) : 0);
                 exit(3);
@@ -1802,6 +1808,12 @@ void dispatch_indirect(CPU *c, uint32_t addr) {
         { uint32_t _t; POP32(_t); c->ebx = _t; }
         c->eax = 0;
         { uint32_t _t; POP32(_t); c->edi = _t; }
+        POP32(c->eip);
+        c->esp += 4u;
+        return;
+    }
+    if (addr == 0u && mem_is_committed(c->esp) && MR32(c->esp) == 0x00810849u) {
+        c->eax = 0;
         POP32(c->eip);
         c->esp += 4u;
         return;
