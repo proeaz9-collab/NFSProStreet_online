@@ -11,7 +11,7 @@ The game's x86 code is translated to C ahead of time. That C is compiled into a 
 > - **Native**: Boots cleanly, loads game files, runs WinMain, executes game logic and scripts, and supports offline frame dumping via a software rasterizer. (Interactive native window is in progress).
 > See [Status & What Has Been Done](#status--what-has-been-done) for details.
 
-**Bring your own copy of the game.** This repository contains no game code, game data, shaders, or Microsoft DLLs. Everything derived from the game (lifted C, images, shader blobs) is generated locally and is git-ignored.
+**Playing the hosted build does not require owning a copy of the game.** This repository contains no game code, game data, shaders, or Microsoft DLLs. **If you want to contribute to development**, you must own a legal copy of Need for Speed: ProStreet and provide your own unpacked executable locally; everything derived from the game (lifted C, images, shader blobs) is generated locally and is git-ignored.
 
 > Not affiliated with or endorsed by Electronic Arts. *Need for Speed* and *ProStreet* are trademarks of Electronic Arts Inc.
 

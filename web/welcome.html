@@ -138,7 +138,8 @@
         background: linear-gradient(
           90deg,
           var(--red) 0 var(--load-progress),
-          rgba(255, 255, 255, 0.85) var(--load-progress) calc(var(--load-progress) + 4px),
+          rgba(255, 255, 255, 0.85) var(--load-progress)
+            calc(var(--load-progress) + 4px),
           rgba(255, 255, 255, 0.12) calc(var(--load-progress) + 4px) 100%
         );
         transition: background 120ms linear;
@@ -351,7 +352,11 @@
 
       /* ==== tab content ==== */
       .tab-content {
-        background: linear-gradient(180deg, rgba(18,18,22,0.82), rgba(10,10,12,0.74));
+        background: linear-gradient(
+          180deg,
+          rgba(18, 18, 22, 0.82),
+          rgba(10, 10, 12, 0.74)
+        );
         backdrop-filter: blur(4px);
       }
       .tab-head {
@@ -361,7 +366,7 @@
         gap: 16px;
         margin-bottom: 20px;
         padding-bottom: 18px;
-        border-bottom: 1px solid rgba(255,255,255,0.08);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       }
       .tab-kicker {
         margin: 0 0 8px;
@@ -373,7 +378,10 @@
       }
       .tab-content h3 {
         margin: 0;
-        font: 900 clamp(28px, 4vw, 40px)/0.92 "Arial Black", Impact, sans-serif;
+        font:
+          900 clamp(28px, 4vw, 40px)/0.92 "Arial Black",
+          Impact,
+          sans-serif;
         text-transform: uppercase;
         font-style: italic;
         letter-spacing: -0.03em;
@@ -393,8 +401,8 @@
         letter-spacing: 0.14em;
         text-transform: uppercase;
         color: #fff;
-        background: rgba(225,6,0,0.14);
-        border: 1px solid rgba(255,59,48,0.35);
+        background: rgba(225, 6, 0, 0.14);
+        border: 1px solid rgba(255, 59, 48, 0.35);
         white-space: nowrap;
       }
       .tab-grid {
@@ -404,10 +412,12 @@
       }
       .tab-box {
         padding: 18px;
-        background: rgba(255,255,255,0.03);
-        border: 1px solid rgba(255,255,255,0.08);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
       }
-      .tab-box.full { grid-column: 1 / -1; }
+      .tab-box.full {
+        grid-column: 1 / -1;
+      }
       .tab-box-title {
         margin: 0 0 14px;
         font-size: 11px;
@@ -424,12 +434,15 @@
       .tab-stat {
         min-width: 110px;
         padding: 12px 14px;
-        background: rgba(0,0,0,0.22);
-        border: 1px solid rgba(255,255,255,0.07);
+        background: rgba(0, 0, 0, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.07);
       }
       .tab-stat strong {
         display: block;
-        font: 900 24px/1 "Arial Black", Impact, sans-serif;
+        font:
+          900 24px/1 "Arial Black",
+          Impact,
+          sans-serif;
         font-style: italic;
         color: var(--text);
       }
@@ -442,16 +455,25 @@
         text-transform: uppercase;
         color: var(--muted);
       }
-      .setting-row, .control-row {
+      .setting-row,
+      .control-row {
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 16px;
         padding: 11px 0;
-        border-bottom: 1px solid rgba(255,255,255,0.07);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
       }
-      .setting-row:last-child, .control-row:last-child { border-bottom: 0; padding-bottom: 0; }
-      .setting-key, .control-key { color: #dce2e8; font-size: 14px; }
+      .setting-row:last-child,
+      .control-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+      .setting-key,
+      .control-key {
+        color: #dce2e8;
+        font-size: 14px;
+      }
       .setting-val {
         color: var(--muted);
         font-size: 12px;
@@ -467,7 +489,11 @@
         text-transform: uppercase;
         color: var(--accent-soft);
       }
-      .control-val { color: #dce2e8; font-size: 14px; text-align: right; }
+      .control-val {
+        color: #dce2e8;
+        font-size: 14px;
+        text-align: right;
+      }
       .tab-actions {
         display: flex;
         flex-wrap: wrap;
@@ -485,13 +511,14 @@
         text-transform: uppercase;
         text-decoration: none;
         color: var(--text);
-        background: rgba(255,255,255,0.04);
-        border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         cursor: pointer;
       }
-      .tab-action:hover:not(:disabled), .tab-action:focus-visible {
-        background: rgba(225,6,0,0.14);
-        border-color: rgba(255,59,48,0.35);
+      .tab-action:hover:not(:disabled),
+      .tab-action:focus-visible {
+        background: rgba(225, 6, 0, 0.14);
+        border-color: rgba(255, 59, 48, 0.35);
         color: #fff;
       }
       .tab-action:disabled {
@@ -499,8 +526,8 @@
         cursor: not-allowed;
       }
       .tab-action.primary {
-        background: rgba(225,6,0,0.16);
-        border-color: rgba(255,59,48,0.35);
+        background: rgba(225, 6, 0, 0.16);
+        border-color: rgba(255, 59, 48, 0.35);
       }
       .tab-note {
         margin: 0;
@@ -512,8 +539,8 @@
         padding: 18px;
         color: var(--muted);
         font-size: 14px;
-        background: rgba(0,0,0,0.18);
-        border: 1px dashed rgba(255,255,255,0.14);
+        background: rgba(0, 0, 0, 0.18);
+        border: 1px dashed rgba(255, 255, 255, 0.14);
       }
       .setting-select {
         padding: 7px 12px;
@@ -523,24 +550,38 @@
         letter-spacing: 0.06em;
         text-transform: uppercase;
         color: var(--text);
-        background: rgba(255,255,255,0.06);
-        border: 1px solid rgba(255,255,255,0.16);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.16);
         cursor: pointer;
       }
-      .setting-select option { background: #141820; color: #fff; }
-      .setting-select:focus-visible { outline: none; border-color: var(--accent-soft); }
-      .save-list { display: flex; flex-direction: column; gap: 8px; }
+      .setting-select option {
+        background: #141820;
+        color: #fff;
+      }
+      .setting-select:focus-visible {
+        outline: none;
+        border-color: var(--accent-soft);
+      }
+      .save-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
       .save-item {
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 12px;
         padding: 10px 12px;
-        background: rgba(0,0,0,0.22);
-        border: 1px solid rgba(255,255,255,0.08);
+        background: rgba(0, 0, 0, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.08);
         font-size: 13px;
       }
-      .save-item-meta { color: var(--muted); font-size: 12px; margin-left: 8px; }
+      .save-item-meta {
+        color: var(--muted);
+        font-size: 12px;
+        margin-left: 8px;
+      }
       .control-btn {
         min-width: 112px;
         padding: 6px 12px;
@@ -550,19 +591,24 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--text);
-        background: rgba(255,255,255,0.06);
-        border: 1px solid rgba(255,255,255,0.16);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.16);
         cursor: pointer;
         text-align: center;
       }
       .control-btn.listening {
-        background: rgba(225,6,0,0.24);
-        border-color: rgba(255,59,48,0.65);
+        background: rgba(225, 6, 0, 0.24);
+        border-color: rgba(255, 59, 48, 0.65);
         color: #fff;
       }
       @media (max-width: 700px) {
-        .tab-head { flex-direction: column; align-items: stretch; }
-        .tab-grid { grid-template-columns: 1fr; }
+        .tab-head {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .tab-grid {
+          grid-template-columns: 1fr;
+        }
       }
 
       .btn-primary {
@@ -1340,8 +1386,8 @@
             </h1>
             <p class="lead">
               Need for Speed: ProStreet, rebuilt for the browser. A
-              work-in-progress WebAssembly + WebGPU port that brings the legal
-              street racing showdown to a single link.
+              work-in-progress WebAssembly + WebGPU port that brings the street
+              racing showdown to a single link.
             </p>
             <div class="hero-actions">
               <a
@@ -1360,14 +1406,35 @@
                 >Source Code</a
               >
             </div>
-            <p id="load-status" class="load-status" data-state="loading" aria-live="polite">Preparing game...</p>
+            <p
+              id="load-status"
+              class="load-status"
+              data-state="loading"
+              aria-live="polite"
+            >
+              Preparing game...
+            </p>
             <p class="hero-credits">
               <span class="hero-credits-kicker">Credits</span>
               <strong>Contributors:</strong>
-              <a href="https://github.com/uvindusl" target="_blank" rel="noopener noreferrer">Uvindu Sankalpa</a>,
-              <a href="https://github.com/vitorinii" target="_blank" rel="noopener noreferrer">Vitorini</a>,
-              and
-              <a href="https://github.com/HarinduVihan" target="_blank" rel="noopener noreferrer">Harindu Vihan</a>.
+              <a
+                href="https://github.com/uvindusl"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Uvindu Sankalpa</a
+              >,
+              <a
+                href="https://github.com/vitorinii"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Vitorini</a
+              >, and
+              <a
+                href="https://github.com/HarinduVihan"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Harindu Vihan</a
+              >.
             </p>
           </div>
 
@@ -1413,24 +1480,153 @@
           </div> -->
           <div class="tabs">
             <div class="tab-nav" role="tablist" aria-label="Game Dashboard">
-              <button type="button" class="tab-link active" role="tab" id="tab-btn-play" data-tab="play" aria-selected="true" aria-controls="tab-play" tabindex="0">Play</button>
-              <button type="button" class="tab-link" role="tab" id="tab-btn-saves" data-tab="saves" aria-selected="false" aria-controls="tab-saves" tabindex="-1">Saves</button>
-              <button type="button" class="tab-link" role="tab" id="tab-btn-online" data-tab="online" aria-selected="false" aria-controls="tab-online" tabindex="-1">Online</button>
-              <button type="button" class="tab-link" role="tab" id="tab-btn-friends" data-tab="friends" aria-selected="false" aria-controls="tab-friends" tabindex="-1">Friends</button>
-              <button type="button" class="tab-link" role="tab" id="tab-btn-crews" data-tab="crews" aria-selected="false" aria-controls="tab-crews" tabindex="-1">Crews</button>
-              <button type="button" class="tab-link" role="tab" id="tab-btn-music" data-tab="music" aria-selected="false" aria-controls="tab-music" tabindex="-1">Music</button>
-              <button type="button" class="tab-link" role="tab" id="tab-btn-graphics" data-tab="graphics" aria-selected="false" aria-controls="tab-graphics" tabindex="-1">Graphics</button>
-              <button type="button" class="tab-link" role="tab" id="tab-btn-game" data-tab="game" aria-selected="false" aria-controls="tab-game" tabindex="-1">Game</button>
-              <button type="button" class="tab-link" role="tab" id="tab-btn-mods" data-tab="mods" aria-selected="false" aria-controls="tab-mods" tabindex="-1">Mods</button>
-              <button type="button" class="tab-link" role="tab" id="tab-btn-controls" data-tab="controls" aria-selected="false" aria-controls="tab-controls" tabindex="-1">Controls</button>
-              <button type="button" class="tab-link" role="tab" id="tab-btn-about" data-tab="about" aria-selected="false" aria-controls="tab-about" tabindex="-1">About</button>
+              <button
+                type="button"
+                class="tab-link active"
+                role="tab"
+                id="tab-btn-play"
+                data-tab="play"
+                aria-selected="true"
+                aria-controls="tab-play"
+                tabindex="0"
+              >
+                Play
+              </button>
+              <button
+                type="button"
+                class="tab-link"
+                role="tab"
+                id="tab-btn-saves"
+                data-tab="saves"
+                aria-selected="false"
+                aria-controls="tab-saves"
+                tabindex="-1"
+              >
+                Saves
+              </button>
+              <button
+                type="button"
+                class="tab-link"
+                role="tab"
+                id="tab-btn-online"
+                data-tab="online"
+                aria-selected="false"
+                aria-controls="tab-online"
+                tabindex="-1"
+              >
+                Online
+              </button>
+              <button
+                type="button"
+                class="tab-link"
+                role="tab"
+                id="tab-btn-friends"
+                data-tab="friends"
+                aria-selected="false"
+                aria-controls="tab-friends"
+                tabindex="-1"
+              >
+                Friends
+              </button>
+              <button
+                type="button"
+                class="tab-link"
+                role="tab"
+                id="tab-btn-crews"
+                data-tab="crews"
+                aria-selected="false"
+                aria-controls="tab-crews"
+                tabindex="-1"
+              >
+                Crews
+              </button>
+              <button
+                type="button"
+                class="tab-link"
+                role="tab"
+                id="tab-btn-music"
+                data-tab="music"
+                aria-selected="false"
+                aria-controls="tab-music"
+                tabindex="-1"
+              >
+                Music
+              </button>
+              <button
+                type="button"
+                class="tab-link"
+                role="tab"
+                id="tab-btn-graphics"
+                data-tab="graphics"
+                aria-selected="false"
+                aria-controls="tab-graphics"
+                tabindex="-1"
+              >
+                Graphics
+              </button>
+              <button
+                type="button"
+                class="tab-link"
+                role="tab"
+                id="tab-btn-game"
+                data-tab="game"
+                aria-selected="false"
+                aria-controls="tab-game"
+                tabindex="-1"
+              >
+                Game
+              </button>
+              <button
+                type="button"
+                class="tab-link"
+                role="tab"
+                id="tab-btn-mods"
+                data-tab="mods"
+                aria-selected="false"
+                aria-controls="tab-mods"
+                tabindex="-1"
+              >
+                Mods
+              </button>
+              <button
+                type="button"
+                class="tab-link"
+                role="tab"
+                id="tab-btn-controls"
+                data-tab="controls"
+                aria-selected="false"
+                aria-controls="tab-controls"
+                tabindex="-1"
+              >
+                Controls
+              </button>
+              <button
+                type="button"
+                class="tab-link"
+                role="tab"
+                id="tab-btn-about"
+                data-tab="about"
+                aria-selected="false"
+                aria-controls="tab-about"
+                tabindex="-1"
+              >
+                About
+              </button>
             </div>
-            <div class="tab-content active" id="tab-play" role="tabpanel" aria-labelledby="tab-btn-play">
+            <div
+              class="tab-content active"
+              id="tab-play"
+              role="tabpanel"
+              aria-labelledby="tab-btn-play"
+            >
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Browser Session</p>
                   <h3>Play</h3>
-                  <p class="tab-lead">Launch the ProStreet browser build, jump back into your save, and get on track.</p>
+                  <p class="tab-lead">
+                    Launch the ProStreet browser build, jump back into your
+                    save, and get on track.
+                  </p>
                 </div>
                 <span class="tab-badge">Ready</span>
               </div>
@@ -1438,70 +1634,179 @@
                 <div class="tab-box">
                   <p class="tab-box-title">Session</p>
                   <div class="tab-statline">
-                    <div class="tab-stat"><strong id="play-stat-saves">--</strong><span>Save Files</span></div>
-                    <div class="tab-stat"><strong id="play-stat-online">--</strong><span>Online</span></div>
-                    <div class="tab-stat"><strong id="play-stat-res">Auto</strong><span>Resolution</span></div>
-                    <div class="tab-stat"><strong id="play-stat-gpu">Checking</strong><span>WebGPU</span></div>
+                    <div class="tab-stat">
+                      <strong id="play-stat-saves">--</strong
+                      ><span>Save Files</span>
+                    </div>
+                    <div class="tab-stat">
+                      <strong id="play-stat-online">--</strong
+                      ><span>Online</span>
+                    </div>
+                    <div class="tab-stat">
+                      <strong id="play-stat-res">Auto</strong
+                      ><span>Resolution</span>
+                    </div>
+                    <div class="tab-stat">
+                      <strong id="play-stat-gpu">Checking</strong
+                      ><span>WebGPU</span>
+                    </div>
                   </div>
-                  <div class="setting-row" style="margin-top:12px;">
+                  <div class="setting-row" style="margin-top: 12px">
                     <span class="setting-key">Online Username</span>
-                    <input class="setting-select" id="play-username" type="text" maxlength="24" value="RyanCooper" placeholder="Enter username" style="text-transform:none;width:160px;" />
+                    <input
+                      class="setting-select"
+                      id="play-username"
+                      type="text"
+                      maxlength="24"
+                      value="RyanCooper"
+                      placeholder="Enter username"
+                      style="text-transform: none; width: 160px"
+                    />
                   </div>
                 </div>
                 <div class="tab-box">
                   <p class="tab-box-title">Quick Actions</p>
-                  <p class="tab-note">Open the game, manage saves, or check your controls before launching.</p>
+                  <p class="tab-note">
+                    Open the game, manage saves, or check your controls before
+                    launching.
+                  </p>
                   <div class="tab-actions">
-                    <a class="tab-action primary" href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=40960&amp;pool=32&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1">Launch Game</a>
-                    <button type="button" class="tab-action tab-jump" data-tab="saves">Saves</button>
-                    <button type="button" class="tab-action tab-jump" data-tab="controls">Controls</button>
+                    <a
+                      class="tab-action primary"
+                      href="test/hostcheck.html?wasm=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/prostreet.wasm&amp;database=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/&amp;manifest=https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev/data-manifest.json&amp;pages=40960&amp;pool=32&amp;preopen=.&amp;savepreopen=/savedata&amp;save=prostreet-save&amp;gpu=1&amp;arg=artifacts/nfs.exe.unpacked&amp;env=PROSTREET_GPU=1"
+                      >Launch Game</a
+                    >
+                    <button
+                      type="button"
+                      class="tab-action tab-jump"
+                      data-tab="saves"
+                    >
+                      Saves
+                    </button>
+                    <button
+                      type="button"
+                      class="tab-action tab-jump"
+                      data-tab="controls"
+                    >
+                      Controls
+                    </button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-saves" role="tabpanel" aria-labelledby="tab-btn-saves" hidden>
+            <div
+              class="tab-content"
+              id="tab-saves"
+              role="tabpanel"
+              aria-labelledby="tab-btn-saves"
+              hidden
+            >
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Local Data</p>
                   <h3>Saves</h3>
-                  <p class="tab-lead">Manage browser OPFS save data (<code>prostreet-save</code>). Import, export, or clear your local progress.</p>
+                  <p class="tab-lead">
+                    Manage browser OPFS save data (<code>prostreet-save</code>).
+                    Import, export, or clear your local progress.
+                  </p>
                 </div>
                 <span class="tab-badge" id="saves-badge">Browser Storage</span>
               </div>
               <div class="tab-grid">
                 <div class="tab-box full">
                   <p class="tab-box-title">Save Files</p>
-                  <div id="saves-list" class="tab-empty">Checking browser storage...</div>
-                  <input type="file" id="save-import-input" multiple hidden />
-                  <input type="file" id="save-import-folder" webkitdirectory multiple hidden />
-                  <div class="tab-actions">
-                    <button type="button" class="tab-action primary" id="btn-import-save">Import Save File</button>
-                    <button type="button" class="tab-action" id="btn-import-folder">Import Folder</button>
-                    <button type="button" class="tab-action" id="btn-export-save" disabled>Export Save</button>
-                    <button type="button" class="tab-action" id="btn-delete-save" disabled>Delete All</button>
-                    <button type="button" class="tab-action" id="btn-refresh-save">Refresh</button>
+                  <div id="saves-list" class="tab-empty">
+                    Checking browser storage...
                   </div>
-                  <p class="tab-note" id="saves-status" style="margin-top:10px;"></p>
+                  <input type="file" id="save-import-input" multiple hidden />
+                  <input
+                    type="file"
+                    id="save-import-folder"
+                    webkitdirectory
+                    multiple
+                    hidden
+                  />
+                  <div class="tab-actions">
+                    <button
+                      type="button"
+                      class="tab-action primary"
+                      id="btn-import-save"
+                    >
+                      Import Save File
+                    </button>
+                    <button
+                      type="button"
+                      class="tab-action"
+                      id="btn-import-folder"
+                    >
+                      Import Folder
+                    </button>
+                    <button
+                      type="button"
+                      class="tab-action"
+                      id="btn-export-save"
+                      disabled
+                    >
+                      Export Save
+                    </button>
+                    <button
+                      type="button"
+                      class="tab-action"
+                      id="btn-delete-save"
+                      disabled
+                    >
+                      Delete All
+                    </button>
+                    <button
+                      type="button"
+                      class="tab-action"
+                      id="btn-refresh-save"
+                    >
+                      Refresh
+                    </button>
+                  </div>
+                  <p
+                    class="tab-note"
+                    id="saves-status"
+                    style="margin-top: 10px"
+                  ></p>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-online" role="tabpanel" aria-labelledby="tab-btn-online" hidden>
+            <div
+              class="tab-content"
+              id="tab-online"
+              role="tabpanel"
+              aria-labelledby="tab-btn-online"
+              hidden
+            >
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Multiplayer &amp; Co-op</p>
                   <h3>Online / LAN</h3>
-                  <p class="tab-lead">Connect to the browser virtual LAN switch to host or join ProStreet LAN Play lobbies with other players.</p>
+                  <p class="tab-lead">
+                    Connect to the browser virtual LAN switch to host or join
+                    ProStreet LAN Play lobbies with other players.
+                  </p>
                 </div>
-                <span class="tab-badge" id="online-badge">Checking Switch...</span>
+                <span class="tab-badge" id="online-badge"
+                  >Checking Switch...</span
+                >
               </div>
               <div class="tab-grid">
                 <div class="tab-box">
                   <p class="tab-box-title">Virtual LAN</p>
                   <div class="tab-statline">
-                    <div class="tab-stat"><strong id="online-stat-peers">--</strong><span>Players Online</span></div>
-                    <div class="tab-stat"><strong id="online-stat-switch">--</strong><span>Switch</span></div>
+                    <div class="tab-stat">
+                      <strong id="online-stat-peers">--</strong
+                      ><span>Players Online</span>
+                    </div>
+                    <div class="tab-stat">
+                      <strong id="online-stat-switch">--</strong
+                      ><span>Switch</span>
+                    </div>
                   </div>
                 </div>
                 <div class="tab-box">
@@ -1515,27 +1820,48 @@
                   </div>
                   <div class="setting-row">
                     <span class="setting-key">Player Name</span>
-                    <input class="setting-select" id="opt-player-name" type="text" maxlength="24" value="RyanCooper" style="text-transform:none;width:150px;" />
+                    <input
+                      class="setting-select"
+                      id="opt-player-name"
+                      type="text"
+                      maxlength="24"
+                      value="RyanCooper"
+                      style="text-transform: none; width: 150px"
+                    />
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-friends" role="tabpanel" aria-labelledby="tab-btn-friends" hidden>
+            <div
+              class="tab-content"
+              id="tab-friends"
+              role="tabpanel"
+              aria-labelledby="tab-btn-friends"
+              hidden
+            >
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Social</p>
                   <h3>Friends</h3>
-                  <p class="tab-lead">Keep track of friends and community links as social features come online.</p>
+                  <p class="tab-lead">
+                    Keep track of friends and community links as social features
+                    come online.
+                  </p>
                 </div>
                 <span class="tab-badge">Coming Soon</span>
               </div>
               <div class="tab-grid">
                 <div class="tab-box">
                   <p class="tab-box-title">Community</p>
-                  <p class="tab-note">Discord/community link placeholder. Add your real invite when ready.</p>
+                  <p class="tab-note">
+                    Discord/community link placeholder. Add your real invite
+                    when ready.
+                  </p>
                   <div class="tab-actions">
-                    <button type="button" class="tab-action" disabled>Join Community</button>
+                    <button type="button" class="tab-action" disabled>
+                      Join Community
+                    </button>
                   </div>
                 </div>
                 <div class="tab-box">
@@ -1545,12 +1871,21 @@
               </div>
             </div>
 
-            <div class="tab-content" id="tab-crews" role="tabpanel" aria-labelledby="tab-btn-crews" hidden>
+            <div
+              class="tab-content"
+              id="tab-crews"
+              role="tabpanel"
+              aria-labelledby="tab-btn-crews"
+              hidden
+            >
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Team Up</p>
                   <h3>Crews</h3>
-                  <p class="tab-lead">Create or join a crew to race together and represent your team.</p>
+                  <p class="tab-lead">
+                    Create or join a crew to race together and represent your
+                    team.
+                  </p>
                 </div>
                 <span class="tab-badge">Coming Soon</span>
               </div>
@@ -1559,50 +1894,92 @@
                   <p class="tab-box-title">Your Crew</p>
                   <div class="tab-empty">You’re not in a crew yet.</div>
                   <div class="tab-actions">
-                    <button type="button" class="tab-action" disabled>Create Crew</button>
-                    <button type="button" class="tab-action" disabled>Join Crew</button>
+                    <button type="button" class="tab-action" disabled>
+                      Create Crew
+                    </button>
+                    <button type="button" class="tab-action" disabled>
+                      Join Crew
+                    </button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-music" role="tabpanel" aria-labelledby="tab-btn-music" hidden>
+            <div
+              class="tab-content"
+              id="tab-music"
+              role="tabpanel"
+              aria-labelledby="tab-btn-music"
+              hidden
+            >
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Soundtrack</p>
                   <h3>Music &amp; Audio</h3>
-                  <p class="tab-lead">Control the in-game soundtrack and audio output for your next session.</p>
+                  <p class="tab-lead">
+                    Control the in-game soundtrack and audio output for your
+                    next session.
+                  </p>
                 </div>
                 <span class="tab-badge" id="music-badge">Audio On</span>
               </div>
               <div class="tab-grid">
                 <div class="tab-box">
                   <p class="tab-box-title">Audio Output</p>
-                  <p class="tab-note" id="music-status-text" style="color:var(--text); font-weight:700;">EA Trax &amp; SFX Enabled</p>
-                  <p class="tab-note" style="margin-top:8px;">In-game music volume and track skipping are controlled from the ProStreet Audio menu.</p>
+                  <p
+                    class="tab-note"
+                    id="music-status-text"
+                    style="color: var(--text); font-weight: 700"
+                  >
+                    EA Trax &amp; SFX Enabled
+                  </p>
+                  <p class="tab-note" style="margin-top: 8px">
+                    In-game music volume and track skipping are controlled from
+                    the ProStreet Audio menu.
+                  </p>
                 </div>
                 <div class="tab-box">
                   <p class="tab-box-title">Session Audio</p>
                   <div class="tab-actions">
-                    <button type="button" class="tab-action primary" id="btn-toggle-mute">Mute Audio</button>
+                    <button
+                      type="button"
+                      class="tab-action primary"
+                      id="btn-toggle-mute"
+                    >
+                      Mute Audio
+                    </button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-graphics" role="tabpanel" aria-labelledby="tab-btn-graphics" hidden>
+            <div
+              class="tab-content"
+              id="tab-graphics"
+              role="tabpanel"
+              aria-labelledby="tab-btn-graphics"
+              hidden
+            >
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Visuals</p>
                   <h3>Graphics</h3>
-                  <p class="tab-lead">Configure resolution, fullscreen, movies, and frame pacing for your next launch.</p>
+                  <p class="tab-lead">
+                    Configure resolution, fullscreen, movies, and frame pacing
+                    for your next launch.
+                  </p>
                 </div>
                 <span class="tab-badge" id="gfx-badge">WebGPU</span>
               </div>
               <div class="tab-grid">
                 <div class="tab-box full">
                   <p class="tab-box-title">Display Settings</p>
-                  <div class="setting-row"><span class="setting-key">Renderer</span><span class="setting-val" id="gfx-renderer-status">Checking WebGPU...</span></div>
+                  <div class="setting-row">
+                    <span class="setting-key">Renderer</span
+                    ><span class="setting-val" id="gfx-renderer-status"
+                      >Checking WebGPU...</span
+                    >
+                  </div>
                   <div class="setting-row">
                     <span class="setting-key">Resolution</span>
                     <select class="setting-select" id="opt-resolution">
@@ -1634,18 +2011,28 @@
                     </select>
                   </div>
                   <div class="tab-actions">
-                    <button type="button" class="tab-action" id="btn-reset-gfx">Reset Defaults</button>
+                    <button type="button" class="tab-action" id="btn-reset-gfx">
+                      Reset Defaults
+                    </button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-game" role="tabpanel" aria-labelledby="tab-btn-game" hidden>
+            <div
+              class="tab-content"
+              id="tab-game"
+              role="tabpanel"
+              aria-labelledby="tab-btn-game"
+              hidden
+            >
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Gameplay</p>
                   <h3>Game</h3>
-                  <p class="tab-lead">Session launch options and asset source settings.</p>
+                  <p class="tab-lead">
+                    Session launch options and asset source settings.
+                  </p>
                 </div>
                 <span class="tab-badge">Settings</span>
               </div>
@@ -1660,7 +2047,9 @@
                     </select>
                   </div>
                   <div class="setting-row">
-                    <span class="setting-key">Fresh Start (Clear Save on Launch)</span>
+                    <span class="setting-key"
+                      >Fresh Start (Clear Save on Launch)</span
+                    >
                     <select class="setting-select" id="opt-fresh">
                       <option value="0">Off (Keep Save)</option>
                       <option value="1">On (Reset Save)</option>
@@ -1669,18 +2058,34 @@
                 </div>
                 <div class="tab-box">
                   <p class="tab-box-title">Session</p>
-                  <div class="setting-row"><span class="setting-key">Asset Source</span><span class="setting-val" id="game-asset-source">Detecting...</span></div>
-                  <p class="tab-note" style="margin-top:10px;">Changes apply automatically to every Launch Game button.</p>
+                  <div class="setting-row">
+                    <span class="setting-key">Asset Source</span
+                    ><span class="setting-val" id="game-asset-source"
+                      >Detecting...</span
+                    >
+                  </div>
+                  <p class="tab-note" style="margin-top: 10px">
+                    Changes apply automatically to every Launch Game button.
+                  </p>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-mods" role="tabpanel" aria-labelledby="tab-btn-mods" hidden>
+            <div
+              class="tab-content"
+              id="tab-mods"
+              role="tabpanel"
+              aria-labelledby="tab-btn-mods"
+              hidden
+            >
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Customization</p>
                   <h3>Mods</h3>
-                  <p class="tab-lead">Mod support is planned/experimental. Check back as the project grows.</p>
+                  <p class="tab-lead">
+                    Mod support is planned/experimental. Check back as the
+                    project grows.
+                  </p>
                 </div>
                 <span class="tab-badge">Planned</span>
               </div>
@@ -1692,49 +2097,94 @@
               </div>
             </div>
 
-            <div class="tab-content" id="tab-controls" role="tabpanel" aria-labelledby="tab-btn-controls" hidden>
+            <div
+              class="tab-content"
+              id="tab-controls"
+              role="tabpanel"
+              aria-labelledby="tab-btn-controls"
+              hidden
+            >
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Input</p>
                   <h3>Controls</h3>
-                  <p class="tab-lead">Click any binding below and press a key to remap it for your browser session.</p>
+                  <p class="tab-lead">
+                    Click any binding below and press a key to remap it for your
+                    browser session.
+                  </p>
                 </div>
-                <span class="tab-badge" id="controls-gamepad-badge">Keyboard</span>
+                <span class="tab-badge" id="controls-gamepad-badge"
+                  >Keyboard</span
+                >
               </div>
               <div class="tab-grid">
                 <div class="tab-box full">
                   <p class="tab-box-title">Key Bindings</p>
                   <div id="controls-list"></div>
                   <div class="tab-actions">
-                    <button type="button" class="tab-action" id="btn-reset-controls">Reset Defaults</button>
+                    <button
+                      type="button"
+                      class="tab-action"
+                      id="btn-reset-controls"
+                    >
+                      Reset Defaults
+                    </button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="tab-content" id="tab-about" role="tabpanel" aria-labelledby="tab-btn-about" hidden>
+            <div
+              class="tab-content"
+              id="tab-about"
+              role="tabpanel"
+              aria-labelledby="tab-btn-about"
+              hidden
+            >
               <div class="tab-head">
                 <div>
                   <p class="tab-kicker">Project</p>
                   <h3>About</h3>
-                  <p class="tab-lead">ProStreet Reborn is an experimental fan project bringing Need for Speed: ProStreet to the browser.</p>
+                  <p class="tab-lead">
+                    ProStreet Reborn is an experimental fan project bringing
+                    Need for Speed: ProStreet to the browser.
+                  </p>
                 </div>
                 <span class="tab-badge">Fan Project</span>
               </div>
               <div class="tab-grid">
                 <div class="tab-box">
                   <p class="tab-box-title">Status</p>
-                  <p class="tab-note">Work in progress. Features and compatibility may change as development continues.</p>
+                  <p class="tab-note">
+                    Work in progress. Features and compatibility may change as
+                    development continues.
+                  </p>
                 </div>
                 <div class="tab-box">
                   <p class="tab-box-title">Legal</p>
-                  <p class="tab-note">Not affiliated with or endorsed by Electronic Arts. No game assets are distributed.</p>
+                  <p class="tab-note">
+                    Not affiliated with or endorsed by Electronic Arts. This
+                    repository distributes no game assets; hosted play needs no
+                    personal copy.
+                  </p>
                 </div>
                 <div class="tab-box full">
                   <p class="tab-box-title">Links</p>
                   <div class="tab-actions">
-                    <a class="tab-action primary" href="https://github.com/uvindusl/NFSProStreet_online" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    <a class="tab-action" href="https://github.com/uvindusl/NFSProStreet_online/issues" target="_blank" rel="noopener noreferrer">Report Issue</a>
+                    <a
+                      class="tab-action primary"
+                      href="https://github.com/uvindusl/NFSProStreet_online"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >GitHub</a
+                    >
+                    <a
+                      class="tab-action"
+                      href="https://github.com/uvindusl/NFSProStreet_online/issues"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Report Issue</a
+                    >
                   </div>
                 </div>
               </div>
@@ -1748,8 +2198,8 @@
           <div class="section-title">
             <h2>Start <span>Line</span></h2>
             <p>
-              Three steps. You bring the legal game copy, the browser brings the
-              engine room.
+              Three steps. The game is hosted, and the browser brings the engine
+              room.
             </p>
           </div>
           <div class="steps">
@@ -1763,10 +2213,10 @@
             </article>
             <article class="step">
               <div class="step-no">02</div>
-              <h3>Load Your Files</h3>
+              <h3>Load The Build</h3>
               <p>
-                When prompted, point the game to your own legally owned Need for
-                Speed: ProStreet files.
+                The hosted game files load automatically. No personal game copy
+                is needed.
               </p>
             </article>
             <article class="step">
@@ -1795,11 +2245,12 @@
                 good run.
               </li>
               <li>
-                You must provide your own legally obtained ProStreet game files.
+                The game is hosted and ready to play. You do not need to own a
+                copy.
               </li>
               <li>
-                No game assets, binaries, or copyrighted content are hosted by
-                this project.
+                This repository does not include game files, binaries, or
+                copyrighted assets.
               </li>
               <li>
                 Performance depends heavily on your GPU, browser, and system.
@@ -1819,15 +2270,15 @@
             <details>
               <summary>Do I need to install anything?</summary>
               <p>
-                No installer. You need a supported browser and your own legal
-                copy of the game files.
+                No installer. You need a supported browser; the game is hosted,
+                so no legal copy is needed.
               </p>
             </details>
             <details>
               <summary>Are game files included?</summary>
               <p>
-                No. Never. You must use files from your own legally owned copy
-                of Need for Speed: ProStreet.
+                The game is hosted and ready to play. You do not need to own a
+                copy.
               </p>
             </details>
             <details>
@@ -1893,8 +2344,8 @@
             <div>
               <h2>Ready For Race Day?</h2>
               <p>
-                Open the browser build, bring your own game files, and take the
-                experimental ProStreet port for a spin.
+                Open the hosted browser build and take the experimental
+                ProStreet port for a spin. No personal copy is required.
               </p>
             </div>
             <a
@@ -1911,8 +2362,8 @@
       <div class="wrap footer-inner">
         <p>
           Need for Speed and ProStreet are properties of Electronic Arts. This
-          fan project is not affiliated with or endorsed by EA. No game assets
-          are distributed.
+          fan project is not affiliated with or endorsed by EA. This repository
+          distributes no game assets; hosted play needs no personal copy.
         </p>
         <div class="footer-links">
           <a
@@ -1927,22 +2378,59 @@
         <h3>Credits</h3>
         <p>
           <strong>Contributors:</strong>
-          <a href="https://github.com/uvindusl" target="_blank" rel="noopener noreferrer">Uvindu Sankalpa</a>,
-          <a href="https://github.com/vitorinii" target="_blank" rel="noopener noreferrer">Vitorini</a>,
-          and
-          <a href="https://github.com/HarinduVihan" target="_blank" rel="noopener noreferrer">Harindu Vihan</a>.
+          <a
+            href="https://github.com/uvindusl"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Uvindu Sankalpa</a
+          >,
+          <a
+            href="https://github.com/vitorinii"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Vitorini</a
+          >, and
+          <a
+            href="https://github.com/HarinduVihan"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Harindu Vihan</a
+          >.
         </p>
         <p>
           Built on the recompilation work of
-          <a href="https://github.com/th0mk/nfsu2-web" target="_blank" rel="noopener noreferrer">th0mk/nfsu2-web</a>
+          <a
+            href="https://github.com/th0mk/nfsu2-web"
+            target="_blank"
+            rel="noopener noreferrer"
+            >th0mk/nfsu2-web</a
+          >
           and
-          <a href="https://github.com/TalhaMudo/NFSU2Recomp" target="_blank" rel="noopener noreferrer">Talha Müderrisoğlu's NFSU2Recomp</a>,
-          with inspiration from
-          <a href="https://github.com/N64Recomp/N64Recomp" target="_blank" rel="noopener noreferrer">N64: Recompiled</a>
+          <a
+            href="https://github.com/TalhaMudo/NFSU2Recomp"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Talha Müderrisoğlu's NFSU2Recomp</a
+          >, with inspiration from
+          <a
+            href="https://github.com/N64Recomp/N64Recomp"
+            target="_blank"
+            rel="noopener noreferrer"
+            >N64: Recompiled</a
+          >
           and
-          <a href="https://github.com/hedge-dev/XenonRecomp" target="_blank" rel="noopener noreferrer">XenonRecomp</a>.
-          See
-          <a href="https://github.com/uvindusl/nfsprostree-recompile/blob/development/THIRD_PARTY.md" target="_blank" rel="noopener noreferrer">THIRD_PARTY.md</a>
+          <a
+            href="https://github.com/hedge-dev/XenonRecomp"
+            target="_blank"
+            rel="noopener noreferrer"
+            >XenonRecomp</a
+          >. See
+          <a
+            href="https://github.com/uvindusl/nfsprostree-recompile/blob/development/THIRD_PARTY.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            >THIRD_PARTY.md</a
+          >
           for full notices.
         </p>
       </div>
@@ -1951,60 +2439,80 @@
     <script>
       // Use local serve-prostreet.mjs files on localhost (unless ?r2= is given); use R2 when hosted
       (() => {
-        const DEFAULT_R2_URL = 'https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev';
+        const DEFAULT_R2_URL =
+          "https://pub-97151eb5eb634bdd9dcfea9b34ad0198.r2.dev";
         const q = new URLSearchParams(window.location.search);
-        const r2Query = q.get('r2');
-        const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+        const r2Query = q.get("r2");
+        const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(
+          window.location.hostname,
+        );
         if (r2Query && !isLocal) {
-          localStorage.setItem('ps_r2_endpoint', r2Query.replace(/\/+$/, ''));
+          localStorage.setItem("ps_r2_endpoint", r2Query.replace(/\/+$/, ""));
         }
         const r2Base = r2Query
-          ? r2Query.replace(/\/+$/, '')
-          : (isLocal ? '' : (localStorage.getItem('ps_r2_endpoint') || DEFAULT_R2_URL));
+          ? r2Query.replace(/\/+$/, "")
+          : isLocal
+            ? ""
+            : localStorage.getItem("ps_r2_endpoint") || DEFAULT_R2_URL;
 
-        const launchBtn = document.getElementById('launch-game');
-        const statusEl = document.getElementById('load-status');
-        const topbar = document.querySelector('.topbar');
-        const wasmUrl = r2Base ? `${r2Base}/prostreet.wasm` : '/prostreet.wasm';
+        const launchBtn = document.getElementById("launch-game");
+        const statusEl = document.getElementById("load-status");
+        const topbar = document.querySelector(".topbar");
+        const wasmUrl = r2Base ? `${r2Base}/prostreet.wasm` : "/prostreet.wasm";
 
         const setProgress = (pct) => {
-          if (topbar) topbar.style.setProperty('--load-progress', `${Math.max(0, Math.min(100, pct))}%`);
+          if (topbar)
+            topbar.style.setProperty(
+              "--load-progress",
+              `${Math.max(0, Math.min(100, pct))}%`,
+            );
         };
-        const setStatus = (text, state = 'loading') => {
-          if (statusEl) { statusEl.textContent = text; statusEl.dataset.state = state; }
+        const setStatus = (text, state = "loading") => {
+          if (statusEl) {
+            statusEl.textContent = text;
+            statusEl.dataset.state = state;
+          }
         };
         const enableLaunch = () => {
           if (!launchBtn) return;
-          launchBtn.removeAttribute('aria-disabled');
-          launchBtn.removeAttribute('tabindex');
+          launchBtn.removeAttribute("aria-disabled");
+          launchBtn.removeAttribute("tabindex");
           setProgress(100);
-          setStatus('Ready to launch', 'ready');
+          setStatus("Ready to launch", "ready");
         };
 
         // Disable launch until essentials are preloaded/compiled.
         if (launchBtn) {
-          launchBtn.addEventListener('click', (e) => {
-            if (launchBtn.getAttribute('aria-disabled') === 'true') e.preventDefault();
+          launchBtn.addEventListener("click", (e) => {
+            if (launchBtn.getAttribute("aria-disabled") === "true")
+              e.preventDefault();
           });
         }
 
-        document.querySelectorAll('a[href*="test/hostcheck.html"], a[href*="test/play.html"]').forEach(btn => {
-          try {
-            const u = new URL(btn.getAttribute('href'), window.location.href);
-            if (r2Base) {
-              u.searchParams.set('wasm', `${r2Base}/prostreet.wasm`);
-              u.searchParams.set('database', `${r2Base}/`);
-              u.searchParams.set('manifest', `${r2Base}/data-manifest.json`);
-            } else {
-              u.searchParams.set('wasm', '/prostreet.wasm');
-              u.searchParams.set('database', '/data/');
-              u.searchParams.set('manifest', '/data-manifest');
-            }
-            // Launch into the fullscreen canvas test page (no on-page log).
-            u.pathname = u.pathname.replace(/\/test\/hostcheck\.html$/, '/test/play.html');
-            btn.setAttribute('href', u.pathname + u.search);
-          } catch {}
-        });
+        document
+          .querySelectorAll(
+            'a[href*="test/hostcheck.html"], a[href*="test/play.html"]',
+          )
+          .forEach((btn) => {
+            try {
+              const u = new URL(btn.getAttribute("href"), window.location.href);
+              if (r2Base) {
+                u.searchParams.set("wasm", `${r2Base}/prostreet.wasm`);
+                u.searchParams.set("database", `${r2Base}/`);
+                u.searchParams.set("manifest", `${r2Base}/data-manifest.json`);
+              } else {
+                u.searchParams.set("wasm", "/prostreet.wasm");
+                u.searchParams.set("database", "/data/");
+                u.searchParams.set("manifest", "/data-manifest");
+              }
+              // Launch into the fullscreen canvas test page (no on-page log).
+              u.pathname = u.pathname.replace(
+                /\/test\/hostcheck\.html$/,
+                "/test/play.html",
+              );
+              btn.setAttribute("href", u.pathname + u.search);
+            } catch {}
+          });
 
         // Preload essentials so Launch is enabled only when ready.
         (async () => {
@@ -2012,9 +2520,10 @@
             setProgress(2);
             setStatus(`Loading wasm from ${wasmUrl}...`);
             const t0 = performance.now();
-            const resp = await fetch(wasmUrl, { cache: 'no-cache' });
-            if (!resp.ok) throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
-            const total = Number(resp.headers.get('content-length') || 0);
+            const resp = await fetch(wasmUrl, { cache: "no-cache" });
+            if (!resp.ok)
+              throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+            const total = Number(resp.headers.get("content-length") || 0);
             let bytes = 0;
             let buf;
             if (resp.body && total > 0) {
@@ -2027,132 +2536,178 @@
                 bytes += value.byteLength;
                 const pct = 5 + (bytes / total) * 70;
                 setProgress(pct);
-                setStatus(`Loading wasm... ${(bytes / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB`);
+                setStatus(
+                  `Loading wasm... ${(bytes / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB`,
+                );
               }
               buf = new Uint8Array(bytes);
               let off = 0;
-              for (const c of chunks) { buf.set(c, off); off += c.byteLength; }
+              for (const c of chunks) {
+                buf.set(c, off);
+                off += c.byteLength;
+              }
             } else {
               setProgress(35);
               buf = new Uint8Array(await resp.arrayBuffer());
             }
             setProgress(78);
-            setStatus('Compiling wasm...');
+            setStatus("Compiling wasm...");
             await WebAssembly.compile(buf.buffer);
             setProgress(95);
             setStatus(`Compiled in ${(performance.now() - t0).toFixed(0)} ms`);
             enableLaunch();
           } catch (err) {
-            console.error('[welcome preload]', err);
+            console.error("[welcome preload]", err);
             setProgress(100);
-            setStatus(`Preload failed: ${err?.message || err}. You can still try Launch.`, 'error');
+            setStatus(
+              `Preload failed: ${err?.message || err}. You can still try Launch.`,
+              "error",
+            );
             // Don't hard-block; allow user to try launch page anyway.
-            if (launchBtn) { launchBtn.removeAttribute('aria-disabled'); launchBtn.removeAttribute('tabindex'); }
+            if (launchBtn) {
+              launchBtn.removeAttribute("aria-disabled");
+              launchBtn.removeAttribute("tabindex");
+            }
           }
         })();
       })();
     </script>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
-        const tabs = Array.from(document.querySelectorAll('.tab-link[role="tab"][data-tab]'));
-        const panels = Array.from(document.querySelectorAll('.tab-content[role="tabpanel"]'));
-        const jumps = document.querySelectorAll('[data-tab].tab-jump');
+        const tabs = Array.from(
+          document.querySelectorAll('.tab-link[role="tab"][data-tab]'),
+        );
+        const panels = Array.from(
+          document.querySelectorAll('.tab-content[role="tabpanel"]'),
+        );
+        const jumps = document.querySelectorAll("[data-tab].tab-jump");
 
         function activateTab(tab, focusTab = false) {
           if (!tab) return;
           tabs.forEach(function (t) {
-            const active = t.getAttribute('data-tab') === tab;
-            t.classList.toggle('active', active);
-            t.setAttribute('aria-selected', active ? 'true' : 'false');
-            t.setAttribute('tabindex', active ? '0' : '-1');
+            const active = t.getAttribute("data-tab") === tab;
+            t.classList.toggle("active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+            t.setAttribute("tabindex", active ? "0" : "-1");
             if (active && focusTab) t.focus();
           });
           panels.forEach(function (p) {
-            const active = p.id === 'tab-' + tab;
-            p.classList.toggle('active', active);
+            const active = p.id === "tab-" + tab;
+            p.classList.toggle("active", active);
             p.hidden = !active;
           });
         }
 
         tabs.forEach(function (tab, idx) {
-          tab.addEventListener('click', function () {
-            activateTab(tab.getAttribute('data-tab'));
+          tab.addEventListener("click", function () {
+            activateTab(tab.getAttribute("data-tab"));
           });
-          tab.addEventListener('keydown', function (e) {
+          tab.addEventListener("keydown", function (e) {
             let nextIdx = -1;
-            if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
-            else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
-            else if (e.key === 'Home') nextIdx = 0;
-            else if (e.key === 'End') nextIdx = tabs.length - 1;
+            if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft")
+              nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") nextIdx = 0;
+            else if (e.key === "End") nextIdx = tabs.length - 1;
             if (nextIdx >= 0) {
               e.preventDefault();
-              activateTab(tabs[nextIdx].getAttribute('data-tab'), true);
+              activateTab(tabs[nextIdx].getAttribute("data-tab"), true);
             }
           });
         });
 
         jumps.forEach(function (link) {
-          link.addEventListener('click', function () {
-            activateTab(link.getAttribute('data-tab'), true);
+          link.addEventListener("click", function () {
+            activateTab(link.getAttribute("data-tab"), true);
           });
         });
 
         // ---- Settings persistence & launch URL wiring ----
-        const SETTINGS_KEY = 'ps_settings';
-        const CONTROLS_KEY = 'ps_controls';
-        const SAVE_DIR = 'prostreet-save';
-        const defaultSettings = { resolution: 'auto', fullscreen: '0', movies: '1', vsync: 'auto', audio: 'on', fresh: '0', coop: '1', playerName: 'RyanCooper' };
+        const SETTINGS_KEY = "ps_settings";
+        const CONTROLS_KEY = "ps_controls";
+        const SAVE_DIR = "prostreet-save";
+        const defaultSettings = {
+          resolution: "auto",
+          fullscreen: "0",
+          movies: "1",
+          vsync: "auto",
+          audio: "on",
+          fresh: "0",
+          coop: "1",
+          playerName: "RyanCooper",
+        };
         let settings = { ...defaultSettings };
         try {
-          const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+          const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
           settings = { ...defaultSettings, ...saved };
         } catch {}
 
-        const optRes = document.getElementById('opt-resolution');
-        const optFs = document.getElementById('opt-fullscreen');
-        const optMovies = document.getElementById('opt-movies');
-        const optVsync = document.getElementById('opt-vsync');
-        const optAudio = document.getElementById('opt-audio');
-        const optFresh = document.getElementById('opt-fresh');
-        const optCoop = document.getElementById('opt-coop');
-        const optPlayerName = document.getElementById('opt-player-name');
-        const playUsername = document.getElementById('play-username');
-        const playStatOnline = document.getElementById('play-stat-online');
-        const onlineBadge = document.getElementById('online-badge');
-        const onlineStatPeers = document.getElementById('online-stat-peers');
-        const onlineStatSwitch = document.getElementById('online-stat-switch');
-        const playStatRes = document.getElementById('play-stat-res');
-        const playStatGpu = document.getElementById('play-stat-gpu');
-        const playStatSaves = document.getElementById('play-stat-saves');
-        const gfxStatus = document.getElementById('gfx-renderer-status');
-        const gfxBadge = document.getElementById('gfx-badge');
-        const musicBadge = document.getElementById('music-badge');
-        const musicText = document.getElementById('music-status-text');
-        const btnToggleMute = document.getElementById('btn-toggle-mute');
-        const assetSourceEl = document.getElementById('game-asset-source');
+        const optRes = document.getElementById("opt-resolution");
+        const optFs = document.getElementById("opt-fullscreen");
+        const optMovies = document.getElementById("opt-movies");
+        const optVsync = document.getElementById("opt-vsync");
+        const optAudio = document.getElementById("opt-audio");
+        const optFresh = document.getElementById("opt-fresh");
+        const optCoop = document.getElementById("opt-coop");
+        const optPlayerName = document.getElementById("opt-player-name");
+        const playUsername = document.getElementById("play-username");
+        const playStatOnline = document.getElementById("play-stat-online");
+        const onlineBadge = document.getElementById("online-badge");
+        const onlineStatPeers = document.getElementById("online-stat-peers");
+        const onlineStatSwitch = document.getElementById("online-stat-switch");
+        const playStatRes = document.getElementById("play-stat-res");
+        const playStatGpu = document.getElementById("play-stat-gpu");
+        const playStatSaves = document.getElementById("play-stat-saves");
+        const gfxStatus = document.getElementById("gfx-renderer-status");
+        const gfxBadge = document.getElementById("gfx-badge");
+        const musicBadge = document.getElementById("music-badge");
+        const musicText = document.getElementById("music-status-text");
+        const btnToggleMute = document.getElementById("btn-toggle-mute");
+        const assetSourceEl = document.getElementById("game-asset-source");
 
         function applyLaunchUrls() {
-          document.querySelectorAll('a[href*="test/play.html"]').forEach(function (btn) {
-            try {
-              const u = new URL(btn.getAttribute('href'), window.location.href);
-              u.searchParams.delete('w'); u.searchParams.delete('h');
-              if (settings.resolution !== 'auto') {
-                const parts = settings.resolution.split('x');
-                if (parts.length === 2) { u.searchParams.set('w', parts[0]); u.searchParams.set('h', parts[1]); }
-              }
-              if (settings.fullscreen === '1') u.searchParams.set('fullscreen', '1'); else u.searchParams.delete('fullscreen');
-              if (settings.audio === 'mute') u.searchParams.set('mute', '1'); else u.searchParams.delete('mute');
-              if (settings.fresh === '1') u.searchParams.set('fresh', '1'); else u.searchParams.delete('fresh');
-              if (settings.coop === '1') u.searchParams.set('net', (settings.playerName || 'RyanCooper').trim() || 'RyanCooper');
-              else u.searchParams.delete('net');
-              const envs = ['PROSTREET_GPU=1'];
-              if (settings.movies === '0') envs.push('NOMOVIES=1');
-              if (settings.vsync === 'uncapped') envs.push('PROSTREET_NOVSYNC=1');
-              u.searchParams.delete('env');
-              envs.forEach(function (ev) { u.searchParams.append('env', ev); });
-              btn.setAttribute('href', u.pathname + u.search);
-            } catch {}
-          });
+          document
+            .querySelectorAll('a[href*="test/play.html"]')
+            .forEach(function (btn) {
+              try {
+                const u = new URL(
+                  btn.getAttribute("href"),
+                  window.location.href,
+                );
+                u.searchParams.delete("w");
+                u.searchParams.delete("h");
+                if (settings.resolution !== "auto") {
+                  const parts = settings.resolution.split("x");
+                  if (parts.length === 2) {
+                    u.searchParams.set("w", parts[0]);
+                    u.searchParams.set("h", parts[1]);
+                  }
+                }
+                if (settings.fullscreen === "1")
+                  u.searchParams.set("fullscreen", "1");
+                else u.searchParams.delete("fullscreen");
+                if (settings.audio === "mute") u.searchParams.set("mute", "1");
+                else u.searchParams.delete("mute");
+                if (settings.fresh === "1") u.searchParams.set("fresh", "1");
+                else u.searchParams.delete("fresh");
+                if (settings.coop === "1")
+                  u.searchParams.set(
+                    "net",
+                    (settings.playerName || "RyanCooper").trim() ||
+                      "RyanCooper",
+                  );
+                else u.searchParams.delete("net");
+                const envs = ["PROSTREET_GPU=1"];
+                if (settings.movies === "0") envs.push("NOMOVIES=1");
+                if (settings.vsync === "uncapped")
+                  envs.push("PROSTREET_NOVSYNC=1");
+                u.searchParams.delete("env");
+                envs.forEach(function (ev) {
+                  u.searchParams.append("env", ev);
+                });
+                btn.setAttribute("href", u.pathname + u.search);
+              } catch {}
+            });
         }
 
         function syncSettingsUI() {
@@ -2163,66 +2718,104 @@
           if (optAudio) optAudio.value = settings.audio;
           if (optFresh) optFresh.value = settings.fresh;
           if (optCoop) optCoop.value = settings.coop;
-          const uname = settings.playerName || 'RyanCooper';
-          if (optPlayerName && optPlayerName.value !== uname) optPlayerName.value = uname;
-          if (playUsername && playUsername.value !== uname) playUsername.value = uname;
-          if (playStatRes) playStatRes.textContent = settings.resolution === 'auto' ? 'Auto' : settings.resolution;
-          const muted = settings.audio === 'mute';
-          if (musicBadge) musicBadge.textContent = muted ? 'Muted' : 'Audio On';
-          if (musicText) musicText.textContent = muted ? 'Game & Music Audio Muted' : 'EA Trax & SFX Enabled';
-          if (btnToggleMute) btnToggleMute.textContent = muted ? 'Unmute Audio' : 'Mute Audio';
-          try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+          const uname = settings.playerName || "RyanCooper";
+          if (optPlayerName && optPlayerName.value !== uname)
+            optPlayerName.value = uname;
+          if (playUsername && playUsername.value !== uname)
+            playUsername.value = uname;
+          if (playStatRes)
+            playStatRes.textContent =
+              settings.resolution === "auto" ? "Auto" : settings.resolution;
+          const muted = settings.audio === "mute";
+          if (musicBadge) musicBadge.textContent = muted ? "Muted" : "Audio On";
+          if (musicText)
+            musicText.textContent = muted
+              ? "Game & Music Audio Muted"
+              : "EA Trax & SFX Enabled";
+          if (btnToggleMute)
+            btnToggleMute.textContent = muted ? "Unmute Audio" : "Mute Audio";
+          try {
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+          } catch {}
           applyLaunchUrls();
         }
 
         [
-          [optRes, 'resolution'], [optFs, 'fullscreen'], [optMovies, 'movies'],
-          [optVsync, 'vsync'], [optAudio, 'audio'], [optFresh, 'fresh'], [optCoop, 'coop']
+          [optRes, "resolution"],
+          [optFs, "fullscreen"],
+          [optMovies, "movies"],
+          [optVsync, "vsync"],
+          [optAudio, "audio"],
+          [optFresh, "fresh"],
+          [optCoop, "coop"],
         ].forEach(function ([el, key]) {
-          if (el) el.addEventListener('change', function () { settings[key] = el.value; syncSettingsUI(); });
+          if (el)
+            el.addEventListener("change", function () {
+              settings[key] = el.value;
+              syncSettingsUI();
+            });
         });
         const onNameInput = function (el) {
-          settings.playerName = el.value.trim() || 'RyanCooper';
-          if (optPlayerName && optPlayerName !== el) optPlayerName.value = settings.playerName;
-          if (playUsername && playUsername !== el) playUsername.value = settings.playerName;
-          try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+          settings.playerName = el.value.trim() || "RyanCooper";
+          if (optPlayerName && optPlayerName !== el)
+            optPlayerName.value = settings.playerName;
+          if (playUsername && playUsername !== el)
+            playUsername.value = settings.playerName;
+          try {
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+          } catch {}
           applyLaunchUrls();
         };
-        if (optPlayerName) optPlayerName.addEventListener('input', function () { onNameInput(optPlayerName); });
-        if (playUsername) playUsername.addEventListener('input', function () { onNameInput(playUsername); });
+        if (optPlayerName)
+          optPlayerName.addEventListener("input", function () {
+            onNameInput(optPlayerName);
+          });
+        if (playUsername)
+          playUsername.addEventListener("input", function () {
+            onNameInput(playUsername);
+          });
         async function checkSwitch() {
           try {
-            const res = await fetch('/lan', { cache: 'no-store' });
+            const res = await fetch("/lan", { cache: "no-store" });
             if (res.ok) {
               const j = await res.json();
               const count = String(j.peers ?? 0);
-              if (onlineBadge) onlineBadge.textContent = 'Switch Ready';
-              if (onlineStatSwitch) onlineStatSwitch.textContent = 'Online';
+              if (onlineBadge) onlineBadge.textContent = "Switch Ready";
+              if (onlineStatSwitch) onlineStatSwitch.textContent = "Online";
               if (onlineStatPeers) onlineStatPeers.textContent = count;
               if (playStatOnline) playStatOnline.textContent = count;
               return;
             }
           } catch {}
-          if (onlineBadge) onlineBadge.textContent = 'Local Only';
-          if (onlineStatSwitch) onlineStatSwitch.textContent = 'Offline';
-          if (onlineStatPeers) onlineStatPeers.textContent = '0';
-          if (playStatOnline) playStatOnline.textContent = '0';
+          if (onlineBadge) onlineBadge.textContent = "Local Only";
+          if (onlineStatSwitch) onlineStatSwitch.textContent = "Offline";
+          if (onlineStatPeers) onlineStatPeers.textContent = "0";
+          if (playStatOnline) playStatOnline.textContent = "0";
         }
         void checkSwitch();
         setInterval(checkSwitch, 5000);
 
-        const btnResetGfx = document.getElementById('btn-reset-gfx');
-        if (btnResetGfx) btnResetGfx.addEventListener('click', function () {
-          settings.resolution = 'auto'; settings.fullscreen = '0'; settings.movies = '1'; settings.vsync = 'auto';
-          syncSettingsUI();
-        });
-        if (btnToggleMute) btnToggleMute.addEventListener('click', function () {
-          settings.audio = settings.audio === 'mute' ? 'on' : 'mute';
-          syncSettingsUI();
-        });
+        const btnResetGfx = document.getElementById("btn-reset-gfx");
+        if (btnResetGfx)
+          btnResetGfx.addEventListener("click", function () {
+            settings.resolution = "auto";
+            settings.fullscreen = "0";
+            settings.movies = "1";
+            settings.vsync = "auto";
+            syncSettingsUI();
+          });
+        if (btnToggleMute)
+          btnToggleMute.addEventListener("click", function () {
+            settings.audio = settings.audio === "mute" ? "on" : "mute";
+            syncSettingsUI();
+          });
         if (assetSourceEl) {
-          const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-          assetSourceEl.textContent = isLocal ? 'Local Server' : 'Cloudflare R2';
+          const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(
+            window.location.hostname,
+          );
+          assetSourceEl.textContent = isLocal
+            ? "Local Server"
+            : "Cloudflare R2";
         }
         syncSettingsUI();
 
@@ -2231,45 +2824,51 @@
           try {
             const ad = await navigator.gpu?.requestAdapter();
             if (ad) {
-              if (playStatGpu) playStatGpu.textContent = 'Ready';
-              if (gfxStatus) gfxStatus.textContent = 'WebGPU Active';
-              if (gfxBadge) gfxBadge.textContent = 'WebGPU';
+              if (playStatGpu) playStatGpu.textContent = "Ready";
+              if (gfxStatus) gfxStatus.textContent = "WebGPU Active";
+              if (gfxBadge) gfxBadge.textContent = "WebGPU";
             } else {
-              if (playStatGpu) playStatGpu.textContent = 'No Adapter';
-              if (gfxStatus) gfxStatus.textContent = 'Unavailable';
-              if (gfxBadge) gfxBadge.textContent = 'Unavailable';
+              if (playStatGpu) playStatGpu.textContent = "No Adapter";
+              if (gfxStatus) gfxStatus.textContent = "Unavailable";
+              if (gfxBadge) gfxBadge.textContent = "Unavailable";
             }
           } catch {
-            if (playStatGpu) playStatGpu.textContent = 'Error';
-            if (gfxStatus) gfxStatus.textContent = 'Unavailable';
+            if (playStatGpu) playStatGpu.textContent = "Error";
+            if (gfxStatus) gfxStatus.textContent = "Unavailable";
           }
         })();
 
         // ---- OPFS Save Manager ----
-        const savesListEl = document.getElementById('saves-list');
-        const savesBadge = document.getElementById('saves-badge');
-        const savesStatusEl = document.getElementById('saves-status');
-        const saveImportInput = document.getElementById('save-import-input');
-        const saveImportFolder = document.getElementById('save-import-folder');
-        const btnImportSave = document.getElementById('btn-import-save');
-        const btnImportFolder = document.getElementById('btn-import-folder');
-        const btnExportSave = document.getElementById('btn-export-save');
-        const btnDeleteSave = document.getElementById('btn-delete-save');
-        const btnRefreshSave = document.getElementById('btn-refresh-save');
+        const savesListEl = document.getElementById("saves-list");
+        const savesBadge = document.getElementById("saves-badge");
+        const savesStatusEl = document.getElementById("saves-status");
+        const saveImportInput = document.getElementById("save-import-input");
+        const saveImportFolder = document.getElementById("save-import-folder");
+        const btnImportSave = document.getElementById("btn-import-save");
+        const btnImportFolder = document.getElementById("btn-import-folder");
+        const btnExportSave = document.getElementById("btn-export-save");
+        const btnDeleteSave = document.getElementById("btn-delete-save");
+        const btnRefreshSave = document.getElementById("btn-refresh-save");
 
         async function getSaveDir(create = false) {
           const root = await navigator.storage.getDirectory();
           return await root.getDirectoryHandle(SAVE_DIR, { create });
         }
 
-        async function walkSaveDir(dir, prefix = '') {
+        async function walkSaveDir(dir, prefix = "") {
           const out = [];
           for await (const [name, handle] of dir.entries()) {
-            const rel = prefix ? prefix + '/' + name : name;
-            if (handle.kind === 'file') {
+            const rel = prefix ? prefix + "/" + name : name;
+            if (handle.kind === "file") {
               const file = await handle.getFile();
-              out.push({ path: rel, name, size: file.size, handle, parent: dir });
-            } else if (handle.kind === 'directory') {
+              out.push({
+                path: rel,
+                name,
+                size: file.size,
+                handle,
+                parent: dir,
+              });
+            } else if (handle.kind === "directory") {
               const sub = await walkSaveDir(handle, rel);
               for (const x of sub) out.push(x);
             }
@@ -2278,22 +2877,24 @@
         }
 
         async function writeNestedFile(rootDir, relPath, bytes) {
-          const parts = relPath.replace(/\\/g, '/').split('/').filter(Boolean);
+          const parts = relPath.replace(/\\/g, "/").split("/").filter(Boolean);
           if (!parts.length) return;
           let cur = rootDir;
           for (let i = 0; i < parts.length - 1; i++) {
             cur = await cur.getDirectoryHandle(parts[i], { create: true });
           }
-          const fh = await cur.getFileHandle(parts[parts.length - 1], { create: true });
+          const fh = await cur.getFileHandle(parts[parts.length - 1], {
+            create: true,
+          });
           const w = await fh.createWritable();
           await w.write(bytes);
           await w.close();
         }
 
         function fmtBytes(n) {
-          if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MB';
-          if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
-          return n + ' B';
+          if (n >= 1048576) return (n / 1048576).toFixed(2) + " MB";
+          if (n >= 1024) return (n / 1024).toFixed(1) + " KB";
+          return n + " B";
         }
 
         async function refreshSaves() {
@@ -2302,59 +2903,72 @@
             const dir = await getSaveDir(false);
             const entries = await walkSaveDir(dir);
             entries.sort((a, b) => a.path.localeCompare(b.path));
-            if (playStatSaves) playStatSaves.textContent = String(entries.length);
-            if (savesBadge) savesBadge.textContent = entries.length ? entries.length + ' Files' : 'Empty';
+            if (playStatSaves)
+              playStatSaves.textContent = String(entries.length);
+            if (savesBadge)
+              savesBadge.textContent = entries.length
+                ? entries.length + " Files"
+                : "Empty";
             if (btnExportSave) btnExportSave.disabled = entries.length === 0;
             if (btnDeleteSave) btnDeleteSave.disabled = entries.length === 0;
             if (!entries.length) {
-              savesListEl.className = 'tab-empty';
-              savesListEl.textContent = 'No save data found yet. Launch the game and create a career profile to save.';
+              savesListEl.className = "tab-empty";
+              savesListEl.textContent =
+                "No save data found yet. Launch the game and create a career profile to save.";
               return;
             }
-            savesListEl.className = 'save-list';
-            savesListEl.innerHTML = '';
+            savesListEl.className = "save-list";
+            savesListEl.innerHTML = "";
             entries.forEach(function (entry) {
-              const row = document.createElement('div');
-              row.className = 'save-item';
-              const left = document.createElement('div');
-              const strong = document.createElement('strong');
+              const row = document.createElement("div");
+              row.className = "save-item";
+              const left = document.createElement("div");
+              const strong = document.createElement("strong");
               strong.textContent = entry.path;
-              const meta = document.createElement('span');
-              meta.className = 'save-item-meta';
+              const meta = document.createElement("span");
+              meta.className = "save-item-meta";
               meta.textContent = fmtBytes(entry.size);
-              left.appendChild(strong); left.appendChild(meta);
-              const del = document.createElement('button');
-              del.type = 'button'; del.className = 'tab-action'; del.textContent = 'Delete';
-              del.addEventListener('click', async function () {
+              left.appendChild(strong);
+              left.appendChild(meta);
+              const del = document.createElement("button");
+              del.type = "button";
+              del.className = "tab-action";
+              del.textContent = "Delete";
+              del.addEventListener("click", async function () {
                 await entry.parent.removeEntry(entry.name);
                 await refreshSaves();
               });
-              row.appendChild(left); row.appendChild(del);
+              row.appendChild(left);
+              row.appendChild(del);
               savesListEl.appendChild(row);
             });
           } catch {
-            if (playStatSaves) playStatSaves.textContent = '0';
-            if (savesBadge) savesBadge.textContent = 'Empty';
+            if (playStatSaves) playStatSaves.textContent = "0";
+            if (savesBadge) savesBadge.textContent = "Empty";
             if (btnExportSave) btnExportSave.disabled = true;
             if (btnDeleteSave) btnDeleteSave.disabled = true;
-            savesListEl.className = 'tab-empty';
-            savesListEl.textContent = 'No save data found yet.';
+            savesListEl.className = "tab-empty";
+            savesListEl.textContent = "No save data found yet.";
           }
         }
 
         async function importFiles(files) {
           if (!files.length) return;
-          if (savesStatusEl) savesStatusEl.textContent = 'Importing ' + files.length + ' file(s)...';
+          if (savesStatusEl)
+            savesStatusEl.textContent =
+              "Importing " + files.length + " file(s)...";
           try {
             const dir = await getSaveDir(true);
             let imported = 0;
             for (const f of files) {
-              if (f.name.endsWith('.json')) {
+              if (f.name.endsWith(".json")) {
                 try {
                   const data = JSON.parse(await f.text());
                   if (data && Array.isArray(data.files)) {
                     for (const item of data.files) {
-                      const bin = Uint8Array.from(atob(item.base64), c => c.charCodeAt(0));
+                      const bin = Uint8Array.from(atob(item.base64), (c) =>
+                        c.charCodeAt(0),
+                      );
                       await writeNestedFile(dir, item.name, bin);
                       imported++;
                     }
@@ -2362,69 +2976,96 @@
                   }
                 } catch {}
               }
-              let rel = (f.webkitRelativePath || '').replace(/\\/g, '/');
+              let rel = (f.webkitRelativePath || "").replace(/\\/g, "/");
               if (rel) {
-                const idx = rel.indexOf('NFS ProStreet/');
+                const idx = rel.indexOf("NFS ProStreet/");
                 if (idx >= 0) rel = rel.slice(idx);
                 else {
-                  const parts = rel.split('/').filter(Boolean);
-                  rel = parts.length > 1 ? parts.slice(1).join('/') : f.name;
+                  const parts = rel.split("/").filter(Boolean);
+                  rel = parts.length > 1 ? parts.slice(1).join("/") : f.name;
                 }
               } else {
-                rel = (f.name === 'registry.txt' || f.name === 'autotest-script.txt') ? f.name : ('NFS ProStreet/' + f.name);
+                rel =
+                  f.name === "registry.txt" || f.name === "autotest-script.txt"
+                    ? f.name
+                    : "NFS ProStreet/" + f.name;
               }
               await writeNestedFile(dir, rel, await f.arrayBuffer());
               imported++;
             }
-            if (savesStatusEl) savesStatusEl.textContent = 'Imported ' + imported + ' save file(s).';
+            if (savesStatusEl)
+              savesStatusEl.textContent =
+                "Imported " + imported + " save file(s).";
           } catch (err) {
-            if (savesStatusEl) savesStatusEl.textContent = 'Import failed: ' + (err && err.message ? err.message : err);
+            if (savesStatusEl)
+              savesStatusEl.textContent =
+                "Import failed: " + (err && err.message ? err.message : err);
           }
           await refreshSaves();
         }
 
-        if (btnRefreshSave) btnRefreshSave.addEventListener('click', refreshSaves);
+        if (btnRefreshSave)
+          btnRefreshSave.addEventListener("click", refreshSaves);
         if (btnImportSave && saveImportInput) {
-          btnImportSave.addEventListener('click', function () { saveImportInput.click(); });
-          saveImportInput.addEventListener('change', async function () {
+          btnImportSave.addEventListener("click", function () {
+            saveImportInput.click();
+          });
+          saveImportInput.addEventListener("change", async function () {
             await importFiles(Array.from(saveImportInput.files || []));
-            saveImportInput.value = '';
+            saveImportInput.value = "";
           });
         }
         if (btnImportFolder && saveImportFolder) {
-          btnImportFolder.addEventListener('click', function () { saveImportFolder.click(); });
-          saveImportFolder.addEventListener('change', async function () {
+          btnImportFolder.addEventListener("click", function () {
+            saveImportFolder.click();
+          });
+          saveImportFolder.addEventListener("change", async function () {
             await importFiles(Array.from(saveImportFolder.files || []));
-            saveImportFolder.value = '';
+            saveImportFolder.value = "";
           });
         }
         if (btnExportSave) {
-          btnExportSave.addEventListener('click', async function () {
+          btnExportSave.addEventListener("click", async function () {
             try {
               const dir = await getSaveDir(false);
               const entries = await walkSaveDir(dir);
               const out = [];
               for (const entry of entries) {
-                const bytes = new Uint8Array(await (await entry.handle.getFile()).arrayBuffer());
-                let bin = '';
-                for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                const bytes = new Uint8Array(
+                  await (await entry.handle.getFile()).arrayBuffer(),
+                );
+                let bin = "";
+                for (let i = 0; i < bytes.length; i++)
+                  bin += String.fromCharCode(bytes[i]);
                 out.push({ name: entry.path, base64: btoa(bin) });
               }
-              const blob = new Blob([JSON.stringify({ dir: SAVE_DIR, files: out }, null, 2)], { type: 'application/json' });
-              const a = document.createElement('a');
+              const blob = new Blob(
+                [JSON.stringify({ dir: SAVE_DIR, files: out }, null, 2)],
+                { type: "application/json" },
+              );
+              const a = document.createElement("a");
               a.href = URL.createObjectURL(blob);
-              a.download = 'prostreet-save-backup.json';
+              a.download = "prostreet-save-backup.json";
               a.click();
               URL.revokeObjectURL(a.href);
-              if (savesStatusEl) savesStatusEl.textContent = 'Exported ' + out.length + ' save file(s).';
+              if (savesStatusEl)
+                savesStatusEl.textContent =
+                  "Exported " + out.length + " save file(s).";
             } catch (err) {
-              if (savesStatusEl) savesStatusEl.textContent = 'Export failed: ' + (err && err.message ? err.message : err);
+              if (savesStatusEl)
+                savesStatusEl.textContent =
+                  "Export failed: " + (err && err.message ? err.message : err);
             }
           });
         }
         if (btnDeleteSave) {
-          btnDeleteSave.addEventListener('click', async function () {
-            if (!window.confirm('Delete all browser save files in ' + SAVE_DIR + '?')) return;
+          btnDeleteSave.addEventListener("click", async function () {
+            if (
+              !window.confirm(
+                "Delete all browser save files in " + SAVE_DIR + "?",
+              )
+            )
+              return;
             try {
               const root = await navigator.storage.getDirectory();
               await root.removeEntry(SAVE_DIR, { recursive: true });
@@ -2436,69 +3077,84 @@
 
         // ---- Controls Remapper ----
         const defaultControls = {
-          steerLeft: { label: 'Steer Left', code: 'KeyA', def: 'KeyA' },
-          steerRight: { label: 'Steer Right', code: 'KeyD', def: 'KeyD' },
-          throttle: { label: 'Throttle', code: 'KeyW', def: 'KeyW' },
-          brake: { label: 'Brake / Reverse', code: 'KeyS', def: 'KeyS' },
-          handbrake: { label: 'Handbrake', code: 'Space', def: 'Space' },
-          nitrous: { label: 'Nitrous', code: 'ShiftLeft', def: 'ShiftLeft' },
-          shiftUp: { label: 'Shift Up', code: 'KeyE', def: 'KeyE' },
-          shiftDown: { label: 'Shift Down', code: 'KeyQ', def: 'KeyQ' },
-          pause: { label: 'Pause / Menu', code: 'Escape', def: 'Escape' },
+          steerLeft: { label: "Steer Left", code: "KeyA", def: "KeyA" },
+          steerRight: { label: "Steer Right", code: "KeyD", def: "KeyD" },
+          throttle: { label: "Throttle", code: "KeyW", def: "KeyW" },
+          brake: { label: "Brake / Reverse", code: "KeyS", def: "KeyS" },
+          handbrake: { label: "Handbrake", code: "Space", def: "Space" },
+          nitrous: { label: "Nitrous", code: "ShiftLeft", def: "ShiftLeft" },
+          shiftUp: { label: "Shift Up", code: "KeyE", def: "KeyE" },
+          shiftDown: { label: "Shift Down", code: "KeyQ", def: "KeyQ" },
+          pause: { label: "Pause / Menu", code: "Escape", def: "Escape" },
         };
         let controls = JSON.parse(JSON.stringify(defaultControls));
         try {
-          const savedC = JSON.parse(localStorage.getItem(CONTROLS_KEY) || '{}');
+          const savedC = JSON.parse(localStorage.getItem(CONTROLS_KEY) || "{}");
           for (const k of Object.keys(defaultControls)) {
             if (savedC[k]?.code) controls[k].code = savedC[k].code;
           }
         } catch {}
 
-        const controlsList = document.getElementById('controls-list');
-        const btnResetControls = document.getElementById('btn-reset-controls');
-        const gpBadge = document.getElementById('controls-gamepad-badge');
+        const controlsList = document.getElementById("controls-list");
+        const btnResetControls = document.getElementById("btn-reset-controls");
+        const gpBadge = document.getElementById("controls-gamepad-badge");
         let listeningKey = null;
 
         function fmtCode(code) {
-          return code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Arrow/, 'Arrow ');
+          return code
+            .replace(/^Key/, "")
+            .replace(/^Digit/, "")
+            .replace(/^Arrow/, "Arrow ");
         }
 
         function renderControls() {
           if (!controlsList) return;
-          controlsList.innerHTML = '';
+          controlsList.innerHTML = "";
           Object.entries(controls).forEach(function ([id, item]) {
-            const row = document.createElement('div');
-            row.className = 'control-row';
-            const lbl = document.createElement('span');
-            lbl.className = 'control-key'; lbl.textContent = item.label;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'control-btn' + (listeningKey === id ? ' listening' : '');
-            btn.textContent = listeningKey === id ? 'Press a key...' : fmtCode(item.code);
-            btn.addEventListener('click', function () {
+            const row = document.createElement("div");
+            row.className = "control-row";
+            const lbl = document.createElement("span");
+            lbl.className = "control-key";
+            lbl.textContent = item.label;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className =
+              "control-btn" + (listeningKey === id ? " listening" : "");
+            btn.textContent =
+              listeningKey === id ? "Press a key..." : fmtCode(item.code);
+            btn.addEventListener("click", function () {
               listeningKey = listeningKey === id ? null : id;
               renderControls();
             });
-            row.appendChild(lbl); row.appendChild(btn);
+            row.appendChild(lbl);
+            row.appendChild(btn);
             controlsList.appendChild(row);
           });
         }
 
-        window.addEventListener('keydown', function (e) {
-          if (!listeningKey) return;
-          e.preventDefault();
-          e.stopPropagation();
-          controls[listeningKey].code = e.code;
-          listeningKey = null;
-          try { localStorage.setItem(CONTROLS_KEY, JSON.stringify(controls)); } catch {}
-          renderControls();
-        }, true);
+        window.addEventListener(
+          "keydown",
+          function (e) {
+            if (!listeningKey) return;
+            e.preventDefault();
+            e.stopPropagation();
+            controls[listeningKey].code = e.code;
+            listeningKey = null;
+            try {
+              localStorage.setItem(CONTROLS_KEY, JSON.stringify(controls));
+            } catch {}
+            renderControls();
+          },
+          true,
+        );
 
         if (btnResetControls) {
-          btnResetControls.addEventListener('click', function () {
+          btnResetControls.addEventListener("click", function () {
             controls = JSON.parse(JSON.stringify(defaultControls));
             listeningKey = null;
-            try { localStorage.setItem(CONTROLS_KEY, JSON.stringify(controls)); } catch {}
+            try {
+              localStorage.setItem(CONTROLS_KEY, JSON.stringify(controls));
+            } catch {}
             renderControls();
           });
         }
@@ -2507,10 +3163,12 @@
         function updateGamepadBadge() {
           if (!gpBadge || !navigator.getGamepads) return;
           const pads = Array.from(navigator.getGamepads()).filter(Boolean);
-          gpBadge.textContent = pads.length ? 'Keyboard + ' + pads.length + ' Gamepad' : 'Keyboard';
+          gpBadge.textContent = pads.length
+            ? "Keyboard + " + pads.length + " Gamepad"
+            : "Keyboard";
         }
-        window.addEventListener('gamepadconnected', updateGamepadBadge);
-        window.addEventListener('gamepaddisconnected', updateGamepadBadge);
+        window.addEventListener("gamepadconnected", updateGamepadBadge);
+        window.addEventListener("gamepaddisconnected", updateGamepadBadge);
         updateGamepadBadge();
       });
     </script>
