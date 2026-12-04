@@ -106,6 +106,8 @@ A few rounds of run and lift cover what a script reaches; the Race Day script lo
 | `PROSTREET_TEXDUMP=N` | dump the textures effects bind in frame N |
 | `PROSTREET_COMTRACE=1` | trace COM calls |
 | `PROSTREET_UVSCALE_FIX=0` | no stand-in for the car effects' `cfScaleUVs` (0 hides the tyres and flattens the rims, `d3dx_effect.c`) |
+| `PROSTREET_GFX_PREFS=0` | leave the graphics options as the game sets them at boot (everything on its lowest: no car damage, world FX or car effects) instead of the saved ones, or High (`savedata/registry.txt`) |
+| `PROSTREET_REG_LOG=1` | log every registry value the game reads |
 | `PROSTREET_GPUREC=out/x.gpurec` | write the GPU command stream to a file, for frames `PROSTREET_GPUREC_FRAMES=A-B` (`webgpu-plan.md`) |
 
 ## Known limits
