@@ -722,6 +722,7 @@ int com_call(CPU *c, uint32_t magic) {
             { extern void sw_frame(long); sw_frame((long)g_frame_no); }
             { extern void win32_text_tick(unsigned long); win32_text_tick((unsigned long)g_frame_no); }
             { extern void autotest_tick(long); autotest_tick((long)g_frame_no); }
+            { extern void gfx_prefs_tick(long); gfx_prefs_tick((long)g_frame_no); }
             plat_present((unsigned long)g_frame_no);
             if (++s_present_frames <= 10 || (s_present_frames % 300) == 0) {
                 extern uint32_t gh_brk(void);

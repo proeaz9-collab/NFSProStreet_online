@@ -709,6 +709,119 @@ static void resolve_case(char *path) {
     path_copy(path, 4096, resolved);
 }
 
+/* The game's settings in the registry (HKLM\SOFTWARE\EA Games\Need for Speed
+ * ProStreet): what the Options screens set, kept in savedata/registry.txt as
+ * "name=value" lines, so they last between runs (in the browser too: the page
+ * keeps savedata in its storage).  A value never set gets its default below;
+ * one the table does not name is missing, and the game keeps its own default
+ * (for the g_ detail settings that is their lowest: no road reflections, no
+ * smoke, the least car damage, the simplest shaders). */
+static struct { const char *name; uint32_t def; } const k_reg_defaults[] = {
+    { "NotFirstTime", 1 },
+    { "g_PerformanceLevel", 5 },
+    { NULL, 0 }
+};
+#define REG_MAX 64
+static struct { char name[48]; uint32_t val; } g_reg[REG_MAX];
+static int g_nreg = -1;
+static pthread_mutex_t g_reg_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static void reg_path(char *out, size_t n) {
+    char cwd[400];
+    if (!getcwd(cwd, sizeof cwd)) snprintf(cwd, sizeof cwd, ".");
+    snprintf(out, n, "%s%ssavedata/registry.txt", cwd, cwd[0] && cwd[strlen(cwd) - 1] == '/' ? "" : "/");
+}
+static void reg_load(void) {
+    if (g_nreg >= 0) return;
+    g_nreg = 0;
+    char path[512], line[128];
+    reg_path(path, sizeof path);
+    FILE *f = fopen(path, "r");
+    if (!f) return;
+    while (g_nreg < REG_MAX && fgets(line, sizeof line, f)) {
+        char *eq = strchr(line, '=');
+        if (!eq || eq == line || eq - line >= (long)sizeof g_reg[0].name) continue;
+        *eq = 0;
+        memcpy(g_reg[g_nreg].name, line, (size_t)(eq - line) + 1);
+        g_reg[g_nreg].val = (uint32_t)strtoul(eq + 1, NULL, 0);
+        g_nreg++;
+    }
+    fclose(f);
+}
+static void reg_save(void) {
+    char path[512], tmp[520];
+    reg_path(path, sizeof path);
+    snprintf(tmp, sizeof tmp, "%s.tmp", path);
+    FILE *f = fopen(tmp, "w");
+    if (!f) return;
+    for (int i = 0; i < g_nreg; i++) fprintf(f, "%s=%u\n", g_reg[i].name, g_reg[i].val);
+    if (fclose(f) == 0) rename(tmp, path);
+}
+/* A DWORD setting: 1 and *v when it is set or has a default */
+static int reg_get(const char *name, uint32_t *v) {
+    pthread_mutex_lock(&g_reg_lock);
+    reg_load();
+    int found = 0;
+    for (int i = 0; i < g_nreg && !found; i++) if (!strcasecmp(g_reg[i].name, name)) { *v = g_reg[i].val; found = 1; }
+    for (int i = 0; k_reg_defaults[i].name && !found; i++)
+        if (!strcasecmp(k_reg_defaults[i].name, name)) { *v = k_reg_defaults[i].def; found = 1; }
+    pthread_mutex_unlock(&g_reg_lock);
+    return found;
+}
+static void reg_set(const char *name, uint32_t v) {
+    if (!*name || strlen(name) >= sizeof g_reg[0].name) return;
+    pthread_mutex_lock(&g_reg_lock);
+    reg_load();
+    int i = 0;
+    while (i < g_nreg && strcasecmp(g_reg[i].name, name)) i++;
+    if (i == g_nreg && g_nreg < REG_MAX) memcpy(g_reg[g_nreg++].name, name, strlen(name) + 1);
+    if (i < g_nreg && g_reg[i].val != v) { g_reg[i].val = v; reg_save(); }
+    pthread_mutex_unlock(&g_reg_lock);
+}
+
+/* The graphics options.  The game reads them from the registry at boot
+ * (sub_006fa030) into its settings (the object at [0x00ac6f14]) and caps each
+ * at what it decides the hardware allows ([0x00ac6f10], sub_00705eb0), but
+ * then something on its loader thread resets them to the lowest values, and
+ * what the Options screens set is never written back.  So every run started
+ * with car damage off, textures bilinear and the simplest world and shaders,
+ * whatever the player chose.  Once the settings exist, this puts the saved
+ * choices back (the highest the game allows when none is saved), and keeps
+ * any change the player makes in the Options screens (registry.txt). */
+static const struct { const char *name; uint32_t off; } k_gfx[] = {
+    { "g_CarDamageDetail",   0x60 },   /* Off, Low, High */
+    { "g_TextureFiltering",  0x50 },   /* Bilinear, Trilinear, Anisotropic */
+};
+void gfx_prefs_tick(long frame) {
+    static int state = -1;              /* -1 not read, 0 off, 1 waiting, 2 applied */
+    static uint32_t last[sizeof k_gfx / sizeof k_gfx[0]];
+    if (state < 0) { const char *e = getenv("PROSTREET_GFX_PREFS"); state = e && *e == '0' ? 0 : 1; }
+    if (!state) return;
+    uint32_t lim = mem_is_committed(0x00ac6f10u) ? MR32(0x00ac6f10u) : 0;
+    uint32_t set = mem_is_committed(0x00ac6f14u) ? MR32(0x00ac6f14u) : 0;
+    if (!lim || !set || !mem_is_committed(lim + 0x80u) || !mem_is_committed(set + 0x80u)) return;
+    int n = (int)(sizeof k_gfx / sizeof k_gfx[0]);
+    if (state == 1) {
+        /* after the reset: the game is in its frontend or a race */
+        uint32_t flow = mem_is_committed(0x00abb510u) ? MR32(0x00abb510u) : 0;
+        if (flow < 3 || frame < 30) return;
+        for (int i = 0; i < n; i++) {
+            uint32_t v, max = MR32(lim + k_gfx[i].off);
+            if (!reg_get(k_gfx[i].name, &v)) v = max;
+            if (v > max) v = max;
+            MR32(set + k_gfx[i].off) = last[i] = v;
+        }
+        fprintf(stderr, "gfx: options applied (car damage %u, texture filtering %u)\n", last[0], last[1]);
+        state = 2;
+        return;
+    }
+    if (frame % 30) return;
+    for (int i = 0; i < n; i++) {
+        uint32_t v = MR32(set + k_gfx[i].off);
+        if (v != last[i] && v <= 16u) { last[i] = v; reg_set(k_gfx[i].name, v); }
+    }
+}
+
 static const char *xp(const char *p) {
     char *b = g_pathbuf[g_pathi++ & 3];
     if (!p) p = "";
@@ -2453,7 +2566,13 @@ int win32_call(CPU *c, uint32_t idx) {
         uint32_t phkResult = str_eq(n, "RegOpenKeyExA") ? A(4) : A(2);
         if (phkResult && mem_is_committed(phkResult)) MR32(phkResult) = 0x100;
         r = 0; /* ERROR_SUCCESS */
-    } else if (str_eq(n, "RegCloseKey") || str_eq(n, "RegSetValueExA")) {
+    } else if (str_eq(n, "RegCloseKey")) {
+        r = 0; /* ERROR_SUCCESS */
+    } else if (str_eq(n, "RegSetValueExA")) {
+        /* (hKey, name, reserved, type, data, cb): DWORD values are kept */
+        uint32_t nameptr = A(1), type = A(3), pdata = A(4), cb = A(5);
+        if (type == 4u && cb >= 4u && nameptr && mem_is_committed(nameptr) && pdata && mem_is_committed(pdata))
+            reg_set((const char *)(g_mem + nameptr), MR32(pdata));
         r = 0; /* ERROR_SUCCESS */
     } else if (str_eq(n, "RegQueryValueExA")) {
         uint32_t nameptr = A(1), ptype = A(3), pdata = A(4), pcb = A(5);
@@ -2470,14 +2589,11 @@ int win32_call(CPU *c, uint32_t idx) {
             sval = "en_US";
         } else if (!strcasecmp(vn, "VERSION")) {
             sval = "1.1.0";
-        } else if (!strcasecmp(vn, "NotFirstTime")) {
-            dval = 1; have_d = 1;
-        } else if (!strcasecmp(vn, "g_CarEnvironmentMapEnable")) {
-            dval = 3; have_d = 1;
-        } else if (!strcasecmp(vn, "g_CarShadowEnable")) {
-            dval = 2; have_d = 1;
-        } else if (!strcasecmp(vn, "g_PerformanceLevel")) {
-            dval = 5; have_d = 1;
+        } else if (reg_get(vn, &dval)) {
+            have_d = 1;
+        }
+        {   static int lg = -1; if (lg < 0) { const char *e = getenv("PROSTREET_REG_LOG"); lg = e && *e == '1'; }
+            if (lg) fprintf(stderr, "reg: %s -> %s %u\n", vn, sval ? sval : have_d ? "dword" : "missing", dval);
         }
 
         if (sval) {
