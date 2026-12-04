@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Need for Speed: ProStreet in the browser: the recompiled game as WebAssembly, WebGPU renderer, Web Audio, your own game files",
+  "description": "Need for Speed: ProStreet in the browser: the recompiled game as WebAssembly, WebGPU renderer, Web Audio, hosted and playable with no game files required",
   "scripts": {
     "start": "bash ./start.sh",
     "build": "node build.mjs",
