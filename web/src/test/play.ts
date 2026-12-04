@@ -142,10 +142,19 @@ const DIK: Record<string, number> = {
   Insert: 210, Delete: 211,
 };
 void p.registered(9).then(({ ptr }) => {
-  const keys = new Uint8Array(p.memory.buffer, ptr, 512);
-  const u32 = new Uint32Array(p.memory.buffer, ptr, 128);
-  const set = (i: number, down: boolean) => Atomics.store(keys, i, down ? 0x80 : 0);
+  let memBuf = p.memory.buffer;
+  let keys = new Uint8Array(memBuf, ptr, 512);
+  let u32 = new Uint32Array(memBuf, ptr, 128);
+  const views = () => {
+    if (p.memory.buffer !== memBuf) {
+      memBuf = p.memory.buffer;
+      keys = new Uint8Array(memBuf, ptr, 512);
+      u32 = new Uint32Array(memBuf, ptr, 128);
+    }
+  };
+  const set = (i: number, down: boolean) => { views(); Atomics.store(keys, i, down ? 0x80 : 0); };
   const postChar = (ch: number) => {
+    views();
     const tail = Atomics.load(u32, 268 / 4); const head = Atomics.load(u32, 264 / 4);
     if (tail - head < 128) { keys[272 + (tail % 128)] = ch; Atomics.store(u32, 268 / 4, tail + 1); }
   };
@@ -174,7 +183,7 @@ void p.registered(9).then(({ ptr }) => {
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
     const k = DIK[keyMap[e.code] ?? e.code]; if (k) { set(k, false); e.preventDefault(); }
   });
-  addEventListener('blur', () => keys.subarray(0, 264).fill(0));
+  addEventListener('blur', () => { views(); keys.subarray(0, 264).fill(0); });
   canvas.addEventListener('mousedown', (e: MouseEvent) => set(256 + Math.min(e.button, 7), true));
   addEventListener('mouseup', (e: MouseEvent) => set(256 + Math.min(e.button, 7), false));
   log('[input] keyboard, text typing and mouse buttons go to the game');
