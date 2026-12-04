@@ -2,7 +2,7 @@
 
 An experimental, from-scratch **static recompilation** of the 2007 PC game *Need for Speed: ProStreet*. The game's x86 code is lifted to C, compiled for native and WebAssembly targets, and runs on a hand-written Win32 / Direct3D 9 / D3DX HLE runtime.
 
-<img width="1642" height="911" alt="ProStreet running in a browser" src="https://github.com/user-attachments/assets/8e898882-bb85-4f7c-ac73-a1ad06defed2" />
+<img width="1900" height="947" alt="image" src="https://github.com/user-attachments/assets/e4b91ad9-baac-4c29-8632-b92869808b6c" />
 
 ## Play or contribute
 
