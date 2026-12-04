@@ -1439,8 +1439,13 @@
                   <p class="tab-box-title">Session</p>
                   <div class="tab-statline">
                     <div class="tab-stat"><strong id="play-stat-saves">--</strong><span>Save Files</span></div>
+                    <div class="tab-stat"><strong id="play-stat-online">--</strong><span>Online</span></div>
                     <div class="tab-stat"><strong id="play-stat-res">Auto</strong><span>Resolution</span></div>
                     <div class="tab-stat"><strong id="play-stat-gpu">Checking</strong><span>WebGPU</span></div>
+                  </div>
+                  <div class="setting-row" style="margin-top:12px;">
+                    <span class="setting-key">Online Username</span>
+                    <input class="setting-select" id="play-username" type="text" maxlength="24" value="RyanCooper" placeholder="Enter username" style="text-transform:none;width:160px;" />
                   </div>
                 </div>
                 <div class="tab-box">
@@ -1469,12 +1474,15 @@
                   <p class="tab-box-title">Save Files</p>
                   <div id="saves-list" class="tab-empty">Checking browser storage...</div>
                   <input type="file" id="save-import-input" multiple hidden />
+                  <input type="file" id="save-import-folder" webkitdirectory multiple hidden />
                   <div class="tab-actions">
-                    <button type="button" class="tab-action primary" id="btn-import-save">Import Save</button>
+                    <button type="button" class="tab-action primary" id="btn-import-save">Import Save File</button>
+                    <button type="button" class="tab-action" id="btn-import-folder">Import Folder</button>
                     <button type="button" class="tab-action" id="btn-export-save" disabled>Export Save</button>
                     <button type="button" class="tab-action" id="btn-delete-save" disabled>Delete All</button>
                     <button type="button" class="tab-action" id="btn-refresh-save">Refresh</button>
                   </div>
+                  <p class="tab-note" id="saves-status" style="margin-top:10px;"></p>
                 </div>
               </div>
             </div>
@@ -1482,24 +1490,33 @@
             <div class="tab-content" id="tab-online" role="tabpanel" aria-labelledby="tab-btn-online" hidden>
               <div class="tab-head">
                 <div>
-                  <p class="tab-kicker">Multiplayer</p>
-                  <h3>Online</h3>
-                  <p class="tab-lead">Online features are experimental and may change as development continues.</p>
+                  <p class="tab-kicker">Multiplayer &amp; Co-op</p>
+                  <h3>Online / LAN</h3>
+                  <p class="tab-lead">Connect to the browser virtual LAN switch to host or join ProStreet LAN Play lobbies with other players.</p>
                 </div>
-                <span class="tab-badge">Experimental</span>
+                <span class="tab-badge" id="online-badge">Checking Switch...</span>
               </div>
               <div class="tab-grid">
                 <div class="tab-box">
-                  <p class="tab-box-title">Players</p>
+                  <p class="tab-box-title">Virtual LAN</p>
                   <div class="tab-statline">
-                    <div class="tab-stat"><strong>--</strong><span>Total</span></div>
-                    <div class="tab-stat"><strong>--</strong><span>Lobbies</span></div>
-                    <div class="tab-stat"><strong>--</strong><span>Racing</span></div>
+                    <div class="tab-stat"><strong id="online-stat-peers">--</strong><span>Players Online</span></div>
+                    <div class="tab-stat"><strong id="online-stat-switch">--</strong><span>Switch</span></div>
                   </div>
                 </div>
                 <div class="tab-box">
-                  <p class="tab-box-title">Status</p>
-                  <p class="tab-note">Join races, check lobbies, and play with others when multiplayer support is available.</p>
+                  <p class="tab-box-title">Co-op / LAN Settings</p>
+                  <div class="setting-row">
+                    <span class="setting-key">Virtual LAN Co-op</span>
+                    <select class="setting-select" id="opt-coop">
+                      <option value="1">Enabled</option>
+                      <option value="0">Disabled</option>
+                    </select>
+                  </div>
+                  <div class="setting-row">
+                    <span class="setting-key">Player Name</span>
+                    <input class="setting-select" id="opt-player-name" type="text" maxlength="24" value="RyanCooper" style="text-transform:none;width:150px;" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -2084,7 +2101,7 @@
         const SETTINGS_KEY = 'ps_settings';
         const CONTROLS_KEY = 'ps_controls';
         const SAVE_DIR = 'prostreet-save';
-        const defaultSettings = { resolution: 'auto', fullscreen: '0', movies: '1', vsync: 'auto', audio: 'on', fresh: '0' };
+        const defaultSettings = { resolution: 'auto', fullscreen: '0', movies: '1', vsync: 'auto', audio: 'on', fresh: '0', coop: '1', playerName: 'RyanCooper' };
         let settings = { ...defaultSettings };
         try {
           const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
@@ -2097,6 +2114,13 @@
         const optVsync = document.getElementById('opt-vsync');
         const optAudio = document.getElementById('opt-audio');
         const optFresh = document.getElementById('opt-fresh');
+        const optCoop = document.getElementById('opt-coop');
+        const optPlayerName = document.getElementById('opt-player-name');
+        const playUsername = document.getElementById('play-username');
+        const playStatOnline = document.getElementById('play-stat-online');
+        const onlineBadge = document.getElementById('online-badge');
+        const onlineStatPeers = document.getElementById('online-stat-peers');
+        const onlineStatSwitch = document.getElementById('online-stat-switch');
         const playStatRes = document.getElementById('play-stat-res');
         const playStatGpu = document.getElementById('play-stat-gpu');
         const playStatSaves = document.getElementById('play-stat-saves');
@@ -2119,6 +2143,8 @@
               if (settings.fullscreen === '1') u.searchParams.set('fullscreen', '1'); else u.searchParams.delete('fullscreen');
               if (settings.audio === 'mute') u.searchParams.set('mute', '1'); else u.searchParams.delete('mute');
               if (settings.fresh === '1') u.searchParams.set('fresh', '1'); else u.searchParams.delete('fresh');
+              if (settings.coop === '1') u.searchParams.set('net', (settings.playerName || 'RyanCooper').trim() || 'RyanCooper');
+              else u.searchParams.delete('net');
               const envs = ['PROSTREET_GPU=1'];
               if (settings.movies === '0') envs.push('NOMOVIES=1');
               if (settings.vsync === 'uncapped') envs.push('PROSTREET_NOVSYNC=1');
@@ -2136,6 +2162,10 @@
           if (optVsync) optVsync.value = settings.vsync;
           if (optAudio) optAudio.value = settings.audio;
           if (optFresh) optFresh.value = settings.fresh;
+          if (optCoop) optCoop.value = settings.coop;
+          const uname = settings.playerName || 'RyanCooper';
+          if (optPlayerName && optPlayerName.value !== uname) optPlayerName.value = uname;
+          if (playUsername && playUsername.value !== uname) playUsername.value = uname;
           if (playStatRes) playStatRes.textContent = settings.resolution === 'auto' ? 'Auto' : settings.resolution;
           const muted = settings.audio === 'mute';
           if (musicBadge) musicBadge.textContent = muted ? 'Muted' : 'Audio On';
@@ -2147,10 +2177,39 @@
 
         [
           [optRes, 'resolution'], [optFs, 'fullscreen'], [optMovies, 'movies'],
-          [optVsync, 'vsync'], [optAudio, 'audio'], [optFresh, 'fresh']
+          [optVsync, 'vsync'], [optAudio, 'audio'], [optFresh, 'fresh'], [optCoop, 'coop']
         ].forEach(function ([el, key]) {
           if (el) el.addEventListener('change', function () { settings[key] = el.value; syncSettingsUI(); });
         });
+        const onNameInput = function (el) {
+          settings.playerName = el.value.trim() || 'RyanCooper';
+          if (optPlayerName && optPlayerName !== el) optPlayerName.value = settings.playerName;
+          if (playUsername && playUsername !== el) playUsername.value = settings.playerName;
+          try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+          applyLaunchUrls();
+        };
+        if (optPlayerName) optPlayerName.addEventListener('input', function () { onNameInput(optPlayerName); });
+        if (playUsername) playUsername.addEventListener('input', function () { onNameInput(playUsername); });
+        async function checkSwitch() {
+          try {
+            const res = await fetch('/lan', { cache: 'no-store' });
+            if (res.ok) {
+              const j = await res.json();
+              const count = String(j.peers ?? 0);
+              if (onlineBadge) onlineBadge.textContent = 'Switch Ready';
+              if (onlineStatSwitch) onlineStatSwitch.textContent = 'Online';
+              if (onlineStatPeers) onlineStatPeers.textContent = count;
+              if (playStatOnline) playStatOnline.textContent = count;
+              return;
+            }
+          } catch {}
+          if (onlineBadge) onlineBadge.textContent = 'Local Only';
+          if (onlineStatSwitch) onlineStatSwitch.textContent = 'Offline';
+          if (onlineStatPeers) onlineStatPeers.textContent = '0';
+          if (playStatOnline) playStatOnline.textContent = '0';
+        }
+        void checkSwitch();
+        setInterval(checkSwitch, 5000);
 
         const btnResetGfx = document.getElementById('btn-reset-gfx');
         if (btnResetGfx) btnResetGfx.addEventListener('click', function () {
@@ -2189,8 +2248,11 @@
         // ---- OPFS Save Manager ----
         const savesListEl = document.getElementById('saves-list');
         const savesBadge = document.getElementById('saves-badge');
+        const savesStatusEl = document.getElementById('saves-status');
         const saveImportInput = document.getElementById('save-import-input');
+        const saveImportFolder = document.getElementById('save-import-folder');
         const btnImportSave = document.getElementById('btn-import-save');
+        const btnImportFolder = document.getElementById('btn-import-folder');
         const btnExportSave = document.getElementById('btn-export-save');
         const btnDeleteSave = document.getElementById('btn-delete-save');
         const btnRefreshSave = document.getElementById('btn-refresh-save');
@@ -2198,6 +2260,34 @@
         async function getSaveDir(create = false) {
           const root = await navigator.storage.getDirectory();
           return await root.getDirectoryHandle(SAVE_DIR, { create });
+        }
+
+        async function walkSaveDir(dir, prefix = '') {
+          const out = [];
+          for await (const [name, handle] of dir.entries()) {
+            const rel = prefix ? prefix + '/' + name : name;
+            if (handle.kind === 'file') {
+              const file = await handle.getFile();
+              out.push({ path: rel, name, size: file.size, handle, parent: dir });
+            } else if (handle.kind === 'directory') {
+              const sub = await walkSaveDir(handle, rel);
+              for (const x of sub) out.push(x);
+            }
+          }
+          return out;
+        }
+
+        async function writeNestedFile(rootDir, relPath, bytes) {
+          const parts = relPath.replace(/\\/g, '/').split('/').filter(Boolean);
+          if (!parts.length) return;
+          let cur = rootDir;
+          for (let i = 0; i < parts.length - 1; i++) {
+            cur = await cur.getDirectoryHandle(parts[i], { create: true });
+          }
+          const fh = await cur.getFileHandle(parts[parts.length - 1], { create: true });
+          const w = await fh.createWritable();
+          await w.write(bytes);
+          await w.close();
         }
 
         function fmtBytes(n) {
@@ -2210,14 +2300,8 @@
           if (!savesListEl) return;
           try {
             const dir = await getSaveDir(false);
-            const entries = [];
-            for await (const [name, handle] of dir.entries()) {
-              if (handle.kind === 'file') {
-                const file = await handle.getFile();
-                entries.push({ name, size: file.size, handle });
-              }
-            }
-            entries.sort((a, b) => a.name.localeCompare(b.name));
+            const entries = await walkSaveDir(dir);
+            entries.sort((a, b) => a.path.localeCompare(b.path));
             if (playStatSaves) playStatSaves.textContent = String(entries.length);
             if (savesBadge) savesBadge.textContent = entries.length ? entries.length + ' Files' : 'Empty';
             if (btnExportSave) btnExportSave.disabled = entries.length === 0;
@@ -2234,7 +2318,7 @@
               row.className = 'save-item';
               const left = document.createElement('div');
               const strong = document.createElement('strong');
-              strong.textContent = entry.name;
+              strong.textContent = entry.path;
               const meta = document.createElement('span');
               meta.className = 'save-item-meta';
               meta.textContent = fmtBytes(entry.size);
@@ -2242,7 +2326,7 @@
               const del = document.createElement('button');
               del.type = 'button'; del.className = 'tab-action'; del.textContent = 'Delete';
               del.addEventListener('click', async function () {
-                await dir.removeEntry(entry.name);
+                await entry.parent.removeEntry(entry.name);
                 await refreshSaves();
               });
               row.appendChild(left); row.appendChild(del);
@@ -2258,13 +2342,12 @@
           }
         }
 
-        if (btnRefreshSave) btnRefreshSave.addEventListener('click', refreshSaves);
-        if (btnImportSave && saveImportInput) {
-          btnImportSave.addEventListener('click', function () { saveImportInput.click(); });
-          saveImportInput.addEventListener('change', async function () {
-            const files = Array.from(saveImportInput.files || []);
-            if (!files.length) return;
+        async function importFiles(files) {
+          if (!files.length) return;
+          if (savesStatusEl) savesStatusEl.textContent = 'Importing ' + files.length + ' file(s)...';
+          try {
             const dir = await getSaveDir(true);
+            let imported = 0;
             for (const f of files) {
               if (f.name.endsWith('.json')) {
                 try {
@@ -2272,33 +2355,60 @@
                   if (data && Array.isArray(data.files)) {
                     for (const item of data.files) {
                       const bin = Uint8Array.from(atob(item.base64), c => c.charCodeAt(0));
-                      const fh = await dir.getFileHandle(item.name, { create: true });
-                      const w = await fh.createWritable();
-                      await w.write(bin); await w.close();
+                      await writeNestedFile(dir, item.name, bin);
+                      imported++;
                     }
                     continue;
                   }
                 } catch {}
               }
-              const fh = await dir.getFileHandle(f.name, { create: true });
-              const w = await fh.createWritable();
-              await w.write(await f.arrayBuffer()); await w.close();
+              let rel = (f.webkitRelativePath || '').replace(/\\/g, '/');
+              if (rel) {
+                const idx = rel.indexOf('NFS ProStreet/');
+                if (idx >= 0) rel = rel.slice(idx);
+                else {
+                  const parts = rel.split('/').filter(Boolean);
+                  rel = parts.length > 1 ? parts.slice(1).join('/') : f.name;
+                }
+              } else {
+                rel = (f.name === 'registry.txt' || f.name === 'autotest-script.txt') ? f.name : ('NFS ProStreet/' + f.name);
+              }
+              await writeNestedFile(dir, rel, await f.arrayBuffer());
+              imported++;
             }
+            if (savesStatusEl) savesStatusEl.textContent = 'Imported ' + imported + ' save file(s).';
+          } catch (err) {
+            if (savesStatusEl) savesStatusEl.textContent = 'Import failed: ' + (err && err.message ? err.message : err);
+          }
+          await refreshSaves();
+        }
+
+        if (btnRefreshSave) btnRefreshSave.addEventListener('click', refreshSaves);
+        if (btnImportSave && saveImportInput) {
+          btnImportSave.addEventListener('click', function () { saveImportInput.click(); });
+          saveImportInput.addEventListener('change', async function () {
+            await importFiles(Array.from(saveImportInput.files || []));
             saveImportInput.value = '';
-            await refreshSaves();
+          });
+        }
+        if (btnImportFolder && saveImportFolder) {
+          btnImportFolder.addEventListener('click', function () { saveImportFolder.click(); });
+          saveImportFolder.addEventListener('change', async function () {
+            await importFiles(Array.from(saveImportFolder.files || []));
+            saveImportFolder.value = '';
           });
         }
         if (btnExportSave) {
           btnExportSave.addEventListener('click', async function () {
             try {
               const dir = await getSaveDir(false);
+              const entries = await walkSaveDir(dir);
               const out = [];
-              for await (const [name, handle] of dir.entries()) {
-                if (handle.kind !== 'file') continue;
-                const bytes = new Uint8Array(await (await handle.getFile()).arrayBuffer());
+              for (const entry of entries) {
+                const bytes = new Uint8Array(await (await entry.handle.getFile()).arrayBuffer());
                 let bin = '';
                 for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-                out.push({ name, base64: btoa(bin) });
+                out.push({ name: entry.path, base64: btoa(bin) });
               }
               const blob = new Blob([JSON.stringify({ dir: SAVE_DIR, files: out }, null, 2)], { type: 'application/json' });
               const a = document.createElement('a');
@@ -2306,7 +2416,10 @@
               a.download = 'prostreet-save-backup.json';
               a.click();
               URL.revokeObjectURL(a.href);
-            } catch {}
+              if (savesStatusEl) savesStatusEl.textContent = 'Exported ' + out.length + ' save file(s).';
+            } catch (err) {
+              if (savesStatusEl) savesStatusEl.textContent = 'Export failed: ' + (err && err.message ? err.message : err);
+            }
           });
         }
         if (btnDeleteSave) {
