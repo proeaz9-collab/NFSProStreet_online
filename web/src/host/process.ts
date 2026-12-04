@@ -78,7 +78,9 @@ export async function startProcess(o: ProcessOptions): Promise<GameProcess> {
   const initial = Math.max(o.initialPages ?? declared, declared);
   // the build's size, able to grow to 4 GB, or not growing where the browser refuses that (memory.ts); on a computer
   // 2 GB first, for the guest heap's window (NFSU2_HEAP_WINDOW=1: app/shell.ts, or a test page's env); the log says which
-  const tries = memoryTries(initial, cfg.env.NFSU2_HEAP_WINDOW === '1');
+  const tries = initial > declared
+    ? [...memoryTries(initial, cfg.env.NFSU2_HEAP_WINDOW === '1').map(t => ({ ...t, optional: true })), ...memoryTries(declared, cfg.env.NFSU2_HEAP_WINDOW === '1')]
+    : memoryTries(initial, cfg.env.NFSU2_HEAP_WINDOW === '1');
   // In WebKit the page holds the memory's buffer only (memory.ts): the I/O worker makes the Memory and sends the page
   // its buffer, and each game thread gets the Memory from there on a port (withMemoryPort).  `kept`: the page's own
   // Memory elsewhere, made here as before

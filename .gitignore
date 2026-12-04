@@ -1,4 +1,4 @@
-# Game files: never in git (bring your own copy)
+# Development inputs from a legally owned game copy: never in git
 savedata/
 savedata.*/
 game

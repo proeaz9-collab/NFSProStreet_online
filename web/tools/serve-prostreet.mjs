@@ -17,6 +17,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { attachLanSwitch } from './lan-switch.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -79,9 +80,14 @@ function sendFile(req, res, abs, type, from = 0, to = -1, code = 200, extra = {}
 }
 const fail = (res, code) => { head(res, code, 'text/plain', 0); res.end(); };
 
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   const p = decodeURIComponent(u.pathname);
+  if (p === '/lan') {
+    const body = JSON.stringify({ ok: true, peers: lan.peerCount(), players: lan.peerList() });
+    head(res, 200, 'application/json', Buffer.byteLength(body));
+    return res.end(body);
+  }
   if (p === '/prostreet.wasm') {
     const wasmPath = path.join(ROOT, 'out/wasm/prostreet.wasm');
     if (!fs.existsSync(wasmPath)) {
@@ -136,4 +142,6 @@ http.createServer((req, res) => {
     if (fs.existsSync(abs)) return sendFile(req, res, abs, TYPES[path.extname(abs)] ?? 'application/octet-stream');
   }
   fail(res, 404);
-}).listen(PORT, '127.0.0.1');
+});
+const lan = attachLanSwitch(server);
+server.listen(PORT, '127.0.0.1');

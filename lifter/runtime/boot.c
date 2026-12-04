@@ -78,6 +78,16 @@ static void *guest_main(void *arg) {
     guest_call(c, 0x00959690u);
     c->esp = STACK_HI - 0x1000u;
 
+    /* Default keyboard bindings (52-byte entries from 0x00a5df80: primary
+     * scan code +0, secondary used +8, secondary scan code +12), read for a
+     * new profile and by the controls screen's Defaults.  Handbrake's only
+     * key is Numpad 0, which laptop and Mac keyboards lack: give it Space as
+     * its secondary, and move Clutch from Space to Left Alt (Option). */
+    if (MR32(0x00a5e050u) == 0x52u && MR32(0x00a5e058u) == 0 && MR32(0x00a5e0ecu + 0x34u) == 0x39u) {
+        MR32(0x00a5e058u) = 1; MR32(0x00a5e05cu) = 0x39u;      /* handbrake: Numpad 0, Space */
+        MR32(0x00a5e120u) = 0x38u;                             /* clutch: Left Alt */
+    }
+
     fprintf(stderr, "boot: calling entry 0x%08x  esp=0x%08x  teb=0x%08x\n",
             ENTRY_VA, c->esp, TEB_BASE);
 
@@ -532,12 +542,25 @@ static int parse_hex_u32(const char *s, const char **end, uint32_t *out);
  *       0x458f0a, removed at 0x458f54) and the pair after them.  The dead-
  *       pointer pass nulls the dumped arrays but leaves their counts, so the
  *       race's renderer searched a NULL table (sub_00458e80).
+ *   0x00acfa44: a slot pool (0x40-byte slots, 500 of them) that the game
+ *       creates (sub_004337a0 at 0x73d301) only while the pointer is 0.  The
+ *       dump points it at the dumped process's pool, whose free slots were
+ *       gone: when the career's first race loaded, sub_00433c90 returned NULL
+ *       and sub_00737e80 wrote through it.
+ *   0x00b32ff4-0x00b33004 and 0x00a8b020-0x00a8b038: the getaddrinfo shim
+ *       (wspiapi.h's WspiapiLoad, sub_00811ef0): its loaded flag and cached
+ *       pointers, and its table of {name, function} for getaddrinfo,
+ *       getnameinfo and freeaddrinfo.  The dump holds the ws2_32.dll
+ *       addresses the dumped process resolved (0x7b70e560...), and LAN Play
+ *       called one (sub_00828070).  Restored, the shim resolves again;
+ *       LoadLibrary finds nothing here, so the table keeps the executable's
+ *       own legacy implementations (0x811adb, 0x811d55, 0x811aa2).
  * More ranges for experiments: PROSTREET_RESTORE="0xLO-0xHI[,...]". */
 static void restore_original_ranges(void) {
     if (!g_orig_data) return;
     char ranges[512];
     const char *env = getenv("PROSTREET_RESTORE");
-    snprintf(ranges, sizeof ranges, "0x00a63d38-0x00a644b8,0x00acd8fc-0x00acd900,0x00ab15ec-0x00ab15fc,0x00ab286c-0x00ab2870,0x00abb510-0x00abb514,0x00bfbc98-0x00bfbca0,0x00b4d8e8-0x00b4d8ec,0x00b4197c-0x00b41980,0x00b41dac-0x00b41dc8,0x00ab2e70-0x00ab4950,0x0100e0b0-0x0100e440,0x00ae3320-0x00ae3350,0x00bfbec4-0x00bfbef0%s%s",
+    snprintf(ranges, sizeof ranges, "0x00a63d38-0x00a644b8,0x00acd8fc-0x00acd900,0x00ab15ec-0x00ab15fc,0x00ab286c-0x00ab2870,0x00abb510-0x00abb514,0x00bfbc98-0x00bfbca0,0x00b4d8e8-0x00b4d8ec,0x00b4197c-0x00b41980,0x00b41dac-0x00b41dc8,0x00ab2e70-0x00ab4950,0x0100e0b0-0x0100e440,0x00ae3320-0x00ae3350,0x00bfbec4-0x00bfbef0,0x00acfa44-0x00acfa48,0x00b32ff4-0x00b33004,0x00a8b020-0x00a8b038%s%s",
              (env && *env) ? "," : "", (env && *env) ? env : "");
     uint32_t lo = g_orig_lo, hi = g_orig_lo + g_orig_size;
     const char *p = ranges;
@@ -1136,6 +1159,17 @@ int main(int argc, char **argv) {
      * relied on.)
      *   0x00ab27dc  object whose vtable+0x74 sub_00597140 calls
      *   0x00a83bcc  geometry of the static model at 0x00a83bc0 (sub_004be090)
+     *   0x00a83be4, 0x00a83bfc  the same for the two models after it (0x18 bytes
+     *               each; the sky layers sub_00754700 names).  A race drew them
+     *               while its track loaded and sub_0053a220 read through the
+     *               dead geometry
+     *   0x00aeb754  the sky's environment-map texture (set by sub_00754700 at
+     *               0x754887 for skies that have one) and 0x00bfbeb8, the
+     *               texture sub_00754610 falls back to (set when the texture
+     *               keyed 0x66994f4a registers, 0x1a0093f).  Both 0 in the
+     *               executable.  On a track whose sky has no environment map
+     *               (Autopolis, Chicago, Shuto) the dump's texture was used,
+     *               and sub_004b9790 called through its dead vtable
      *   0x00ab27d8  object sub_0062cce0 reads at +0x108 while a frame is built
      *   0x00bfbcac  node pool behind sub_004313f0, created on first use when null
      *   0x00aba54c  instance count of the input system (1 in the dump): its
@@ -1201,7 +1235,8 @@ int main(int argc, char **argv) {
     }
     {
         static const uint32_t dead[] = { 0x00ab27dcu, 0x00a83bccu, 0x00ab27d8u, 0x00bfbcacu,
-                                         0x00aba54cu, 0x00b34598u, 0x00ad07bcu, 0x00acfa6cu };
+                                         0x00aba54cu, 0x00b34598u, 0x00ad07bcu, 0x00acfa6cu,
+                                         0x00a83be4u, 0x00a83bfcu, 0x00aeb754u, 0x00bfbeb8u };
         for (unsigned i = 0; i < sizeof dead / sizeof *dead; i++)
             if (mem_is_committed(dead[i])) MR32(dead[i]) = 0;
     }
@@ -1236,6 +1271,20 @@ int main(int argc, char **argv) {
             MR32(head + 4) = head;
             MR32(lists[i] + 4) = head;
             MR32(lists[i] + 8) = 0;
+        }
+    }
+
+    /* The network library's std::list at 0x00b33a44 (head +4, size +8): its
+     * head node lived in the dumped heap and the pass above cleared the
+     * pointer, so leaving LAN Play walked a NULL head (sub_0081d1a0).  A
+     * fresh empty head, as the static constructor would make. */
+    if (mem_is_committed(0x00b33a4c)) {
+        uint32_t head = gh_alloc(0x20, 1, 16);
+        if (head) {
+            MR32(head) = head;
+            MR32(head + 4) = head;
+            MR32(0x00b33a48) = head;
+            MR32(0x00b33a4c) = 0;
         }
     }
 
