@@ -788,9 +788,26 @@ static void reg_set(const char *name, uint32_t v) {
  * whatever the player chose.  Once the settings exist, this puts the saved
  * choices back (the highest the game allows when none is saved), and keeps
  * any change the player makes in the Options screens (registry.txt). */
-static const struct { const char *name; uint32_t off; } k_gfx[] = {
-    { "g_CarDamageDetail",   0x60 },   /* Off, Low, High */
-    { "g_TextureFiltering",  0x50 },   /* Bilinear, Trilinear, Anisotropic */
+/* Each option the runtime keeps: its name in registry.txt (the game's own
+ * registry name where the loader reads it there), its field in the settings,
+ * the value it gets when the player has chosen none, and whether that is
+ * capped at the hardware check's limit.  The defaults are what Options >
+ * Graphics sets when every row of World and Cars is put on High (the screens
+ * set several fields per row), plus car damage High and anisotropic
+ * filtering. */
+static const struct { const char *name; uint32_t off, def; int capped; } k_gfx[] = {
+    { "g_CarDamageDetail",   0x60, 2, 1 },   /* Off, Low, High */
+    { "g_TextureFiltering",  0x50, 2, 1 },   /* Bilinear, Trilinear, Anisotropic */
+    { "g_WorldLodLevel",     0x2c, 2, 0 },   /* World detail */
+    { "g_WorldFXLevel",      0x34, 3, 0 },
+    { "g_CarEffects",        0x38, 2, 0 },
+    { "g_ShaderDetailLevel", 0x58, 3, 0 },
+    { "ps_gfx_00",           0x00, 2, 0 },   /* set with the rows above */
+    { "ps_gfx_0c",           0x0c, 1, 0 },
+    { "ps_gfx_18",           0x18, 1, 0 },
+    { "ps_gfx_28",           0x28, 1, 0 },
+    { "ps_gfx_54",           0x54, 1, 0 },
+    { "ps_gfx_5c",           0x5c, 2, 0 },
 };
 void gfx_prefs_tick(long frame) {
     static int state = -1;              /* -1 not read, 0 off, 1 waiting, 2 applied */
@@ -807,11 +824,13 @@ void gfx_prefs_tick(long frame) {
         if (flow < 3 || frame < 30) return;
         for (int i = 0; i < n; i++) {
             uint32_t v, max = MR32(lim + k_gfx[i].off);
-            if (!reg_get(k_gfx[i].name, &v)) v = max;
-            if (v > max) v = max;
+            if (!reg_get(k_gfx[i].name, &v)) v = k_gfx[i].def;
+            if (k_gfx[i].capped && v > max) v = max;
+            if (v > 16u) v = k_gfx[i].def;
             MR32(set + k_gfx[i].off) = last[i] = v;
         }
-        fprintf(stderr, "gfx: options applied (car damage %u, texture filtering %u)\n", last[0], last[1]);
+        fprintf(stderr, "gfx: options applied (car damage %u, texture filtering %u, world detail %u, world fx %u, car effects %u)\n",
+                last[0], last[1], last[2], last[3], last[4]);
         state = 2;
         return;
     }
