@@ -1795,6 +1795,7 @@ int win32_call(CPU *c, uint32_t idx) {
         const char *resolved = xp(path);
         int fd = open(resolved, flags | O_BINARY, 0644);
         r = fd >= 0 ? 0x00020000u + (uint32_t)fd : 0xFFFFFFFFu;
+        if (fd >= 0 && resolved) { extern void coop_on_file(const char *); coop_on_file(resolved); }
         fprintf(stderr, "win32: %s('%s' -> '%s') = 0x%08x (fd=%d, errno=%d)\n",
                 n, path ? path : "", resolved ? resolved : "", r, fd, errno);
     } else if (str_eq(n, "ReadFile")) {
@@ -2846,6 +2847,9 @@ int win32_call(CPU *c, uint32_t idx) {
         } else {
             r = 0;
         }
+    } else if (str_eq(e->dll, "WS2_32.dll")) {
+        extern int ws2_call(CPU *c, const char *n, uint32_t *out_r);
+        if (!ws2_call(c, n, &r)) handled = 0;
     } else {
         handled = 0;
     }

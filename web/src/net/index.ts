@@ -939,6 +939,8 @@ export class Link implements NetLink {
       this.peersUpdated();
     } else if (m.t === 'friend') {
       this.o.onFriend?.(m);
+    } else if (m.t === 'room_peers') {
+      this.o.onCoop?.(JSON.stringify(m));
     } else if (m.t === 'pong' && typeof m.id === 'number') {
       this.ponged = true;
       const t0 = this.pings.get(m.id);
@@ -1082,8 +1084,12 @@ export class Link implements NetLink {
           this.o.onNotice?.(k < 0 ? t : t.slice(0, k) + t.slice(k + 1), k < 0 ? undefined : t.slice(0, k));
         }
       } else if (dv.getUint32(s + P.S_KIND, true) === P.NET_KIND_LOBBY) {
-        // the same: for this page only
-        if (len <= P.NET_MAX_PAYLOAD) this.o.onLobby?.(new TextDecoder().decode(ep.u8.slice(s + P.S_DATA, s + P.S_DATA + len)));
+        // the same: for this page only (and event room join/leave for ProStreet drop-in co-op)
+        if (len <= P.NET_MAX_PAYLOAD) {
+          const msg = new TextDecoder().decode(ep.u8.slice(s + P.S_DATA, s + P.S_DATA + len));
+          if (open && (msg.includes('"join_event"') || msg.includes('"leave_event"'))) ws!.send(msg);
+          this.o.onLobby?.(msg);
+        }
       } else if (dv.getUint32(s + P.S_KIND, true) === P.NET_KIND_SAY) {
         // quick chat: the same
         if (len <= P.NET_MAX_PAYLOAD) this.o.onSay?.(new TextDecoder().decode(ep.u8.slice(s + P.S_DATA, s + P.S_DATA + len)));
