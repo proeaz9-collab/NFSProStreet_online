@@ -746,34 +746,40 @@
       }
 
       .hero-credits {
-        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px 18px;
         max-width: 700px;
-        padding: 16px 18px;
-        border: 1px solid rgba(255, 59, 48, 0.28);
-        background: linear-gradient(
+        margin: 20px 0 0;
+        padding: 12px 14px 12px 18px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background-color: rgba(8, 8, 10, 0.62);
+        background-image: linear-gradient(
           90deg,
-          rgba(225, 6, 0, 0.16),
-          rgba(8, 8, 10, 0.52) 55%
+          rgba(225, 6, 0, 0.14),
+          transparent 40%
         );
         color: #d6dbe0;
-        font-size: 14px;
-        line-height: 1.6;
         position: relative;
       }
 
       .hero-credits::before {
         content: "";
         position: absolute;
-        top: 0;
-        left: 0;
-        width: 4px;
-        height: 100%;
+        inset: 0 auto 0 0;
+        width: 3px;
         background: linear-gradient(180deg, var(--red-hot), var(--red));
       }
 
+      .hero-credits-head {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
       .hero-credits-kicker {
-        display: block;
-        margin-bottom: 6px;
         font-size: 11px;
         font-weight: 800;
         letter-spacing: 0.18em;
@@ -781,22 +787,63 @@
         color: #ffd2ce;
       }
 
-      .hero-credits strong {
+      .hero-credits-count {
+        min-width: 20px;
+        padding: 2px 7px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
         color: #fff;
-      }
-
-      .hero-credits a {
-        color: #fff;
+        font-size: 11px;
         font-weight: 800;
-        text-decoration: underline;
-        text-decoration-color: rgba(255, 138, 128, 0.55);
-        text-underline-offset: 2px;
+        line-height: 1.4;
+        text-align: center;
       }
 
-      .hero-credits a:hover,
-      .hero-credits a:focus-visible {
+      .hero-credits-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .hero-credit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 11px 4px 4px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.2;
+        text-decoration: none;
+        transition:
+          background 160ms ease,
+          border-color 160ms ease,
+          transform 160ms ease;
+      }
+
+      .hero-credit span {
+        white-space: nowrap;
+      }
+
+      .hero-credit img {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #242429;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+      }
+
+      .hero-credit:hover,
+      .hero-credit:focus-visible {
+        border-color: rgba(255, 138, 128, 0.65);
+        background: rgba(225, 6, 0, 0.2);
         color: #ffd2ce;
-        text-decoration-color: rgba(255, 210, 206, 0.9);
+        transform: translateY(-1px);
       }
 
       .hero-panel {
@@ -1327,6 +1374,12 @@
         .cta-box .btn {
           width: 100%;
         }
+        .hero-credits {
+          align-items: flex-start;
+        }
+        .hero-credits-list {
+          width: 100%;
+        }
         .btn {
           clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
         }
@@ -1414,28 +1467,67 @@
             >
               Preparing game...
             </p>
-            <p class="hero-credits">
-              <span class="hero-credits-kicker">Credits</span>
-              <strong>Contributors:</strong>
-              <a
-                href="https://github.com/uvindusl"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Uvindu Sankalpa</a
-              >,
-              <a
-                href="https://github.com/vitorinii"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Vitorini</a
-              >, and
-              <a
-                href="https://github.com/HarinduVihan"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Harindu Vihan</a
-              >.
-            </p>
+            <div class="hero-credits" aria-labelledby="hero-credits-title">
+              <div class="hero-credits-head">
+                <span class="hero-credits-kicker" id="hero-credits-title"
+                  >Contributors</span
+                >
+                <span class="hero-credits-count" title="3 contributors">3</span>
+              </div>
+              <div class="hero-credits-list">
+                <a
+                  class="hero-credit"
+                  href="https://github.com/uvindusl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Uvindu Sankalpa on GitHub"
+                >
+                  <img
+                    src="https://github.com/uvindusl.png?size=80"
+                    alt=""
+                    width="28"
+                    height="28"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Uvindu Sankalpa</span>
+                </a>
+                <a
+                  class="hero-credit"
+                  href="https://github.com/vitorinii"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Vitorini on GitHub"
+                >
+                  <img
+                    src="https://github.com/vitorinii.png?size=80"
+                    alt=""
+                    width="28"
+                    height="28"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Vitorini</span>
+                </a>
+                <a
+                  class="hero-credit"
+                  href="https://github.com/HarinduVihan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Harindu Vihan on GitHub"
+                >
+                  <img
+                    src="https://github.com/HarinduVihan.png?size=80"
+                    alt=""
+                    width="28"
+                    height="28"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Harindu Vihan</span>
+                </a>
+              </div>
+            </div>
           </div>
 
           <aside class="hero-panel" aria-label="Build status">
