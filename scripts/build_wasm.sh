@@ -39,8 +39,8 @@ COMMON="$TARGET $FEAT $DEFS -fno-delete-null-pointer-checks -fno-strict-aliasing
 mkdir -p "$ROOT/out/wasm"
 export CC="$WASI/bin/clang" PLATFORM=web
 export OBJ="${OBJ:-$ROOT/out/obj-wasm}" BIN="${BIN:-$ROOT/out/wasm/prostreet.wasm}"
-export CFLAGS="${CFLAGS:--O1 -w $COMMON}"
-export RTFLAGS="${RTFLAGS:--O1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-but-set-variable -Wno-gnu-null-pointer-arithmetic $COMMON}"
+export CFLAGS="${CFLAGS:--O2 -w $COMMON}"
+export RTFLAGS="${RTFLAGS:--O2 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-but-set-variable -Wno-gnu-null-pointer-arithmetic $COMMON}"
 export LDFLAGS="$TARGET -Wl,--import-memory,--export-memory,--shared-memory,--max-memory=4294967296 -Wl,--global-base=$((GUEST_END))"
 export LIBS="-lsetjmp -lwasi-emulated-mman -lwasi-emulated-signal -lwasi-emulated-process-clocks"
 exec "$ROOT/scripts/build_runtime.sh" "$@"

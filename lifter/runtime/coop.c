@@ -208,8 +208,8 @@ void coop_tick(unsigned long frame) {
             pkt.frame = (uint32_t)frame;
             pkt.flow = flow;
             pkt.players = players;
-            snprintf(pkt.track, sizeof pkt.track, "%s", g_track);
-            snprintf(pkt.car, sizeof pkt.car, "%s", g_car);
+            snprintf(pkt.track, sizeof pkt.track, "%.31s", g_track);
+            snprintf(pkt.car, sizeof pkt.car, "%.23s", g_car);
             tx_send(NET_KIND_UDP, NET_BROADCAST, &pkt, sizeof pkt);
         }
     } else if (g_in_room && flow == 3u) {

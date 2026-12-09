@@ -29,6 +29,7 @@ if (presses.length) q.set('canvas', '1');
 // --gpu: draw with WebGPU instead (the GPU command stream, PROSTREET_GPU=1, hostcheck.html?gpu); --shot then saves
 // the back buffer the player read back
 const gpu = args.includes('--gpu');
+if (args.includes('--perf')) q.set('perf', '1');   // the page's frame-cost overlay (hostcheck.html?perf)
 if (gpu) { q.set('gpu', 'offscreen');   // headless Chromium loses the device when a WebGPU canvas presents
   q.delete('canvas'); envs.push('PROSTREET_GPU=1'); for (let i = envs.length - 1; i >= 0; i--) if (envs[i] === 'PROSTREET_LIVE=60' && shot) envs.splice(i, 1); }
 for (const e of envs) q.append('env', e);

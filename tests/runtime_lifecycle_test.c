@@ -94,6 +94,13 @@ void sub_0052d5c0(CPU *c) { (void)c; }
 void sub_00435140(CPU *c) { (void)c; }
 void sub_00463e90(CPU *c) { (void)c; }   /* Fastmem::Alloc, which dispatch.c's sub_01a0d570_impl calls */
 
+/* Co-op / Winsock HLE lives in coop.c and winsock.c, which this standalone
+ * test does not include. Stub the seams used by com.c and win32.c so the link
+ * stays independent of the online runtime. */
+void coop_tick(unsigned long frame) { (void)frame; }
+void coop_on_file(const char *path) { (void)path; }
+int ws2_call(CPU *c, const char *n, uint32_t *out_r) { (void)c; (void)n; (void)out_r; return 0; }
+
 /* Include actual runtime sources */
 #include "mem.c"
 #include "platform_posix.c"

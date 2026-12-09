@@ -997,12 +997,13 @@ int fx_call(CPU *c, uint32_t self, unsigned m, uint32_t *ret) {
                 }
             }
             else memcpy((uint8_t *)dst + off, g_mem + A(2), bytes);
+            if (m != 21 && !strcasecmp(p->name, "cvBlurParams")) memset(dst, 0, 4u * n);
         } else if (m != 78 && resolve(fx, A(1), &ref) && ref.p && ref.p->cls == 4 && A(2) && mem_is_committed(A(2))) {
             if (m == 20) ref.p->tex = MR32(A(2)); else MR32(A(2)) = ref.p->tex;   /* a texture as a value */
         } else r = D3DERR_INVALIDCALL;
         break;
     case 22: case 26: case 30:                                /* SetBool, SetInt, SetFloat */
-        if ((p = num_param(fx, A(1), &dst, &n))) set_comp(p, dst, m == 22 ? 1 : m == 26 ? 2 : 3, A(2));
+        if ((p = num_param(fx, A(1), &dst, &n))) set_comp(p, dst, m == 22 ? 1 : m == 26 ? 2 : 3, !strcasecmp(p->name, "cvBlurParams") ? 0 : A(2));
         else r = D3DERR_INVALIDCALL;
         break;
     case 23: case 27: case 31:                                /* GetBool, GetInt, GetFloat */
@@ -1027,7 +1028,7 @@ int fx_call(CPU *c, uint32_t self, unsigned m, uint32_t *ret) {
             for (uint32_t e = 0; e < cnt && (e + 1) * per <= n; e++)
                 for (uint32_t q = 0; q < comps; q++) {
                     if (m & 1) MR32(A(2) + 16 * e + 4 * q) = get_comp(p, dst[e * per + q], 3);
-                    else set_comp(p, &dst[e * per + q], 3, MR32(A(2) + 16 * e + 4 * q));
+                    else set_comp(p, &dst[e * per + q], 3, !strcasecmp(p->name, "cvBlurParams") ? 0 : MR32(A(2) + 16 * e + 4 * q));
                 }
         } else r = D3DERR_INVALIDCALL;
         break;
@@ -1076,10 +1077,14 @@ int fx_call(CPU *c, uint32_t self, unsigned m, uint32_t *ret) {
         break;
     }
     case 62: r = 1; break;                                    /* IsParameterUsed */
-    case 63:                                                  /* Begin(*passes, flags) */
-        OUT32(A(1), fx->ntechs ? fx->techs[fx->cur_tech].npasses : 0);
+    case 63: {                                                /* Begin(*passes, flags) */
+        const char *tn = fx->ntechs ? fx->techs[fx->cur_tech].name : NULL;
+        uint32_t np = fx->ntechs ? fx->techs[fx->cur_tech].npasses : 0;
+        if (tn && (!strcasecmp(tn, "motionblur") || !strcasecmp(tn, "DownScale2x2ForMotionBlur"))) np = 0;
+        OUT32(A(1), np);
         fx->cur_pass = -1;
         break;
+    }
     case 64:                                                  /* BeginPass(index) */
         if (fx->ntechs && A(1) < fx->techs[fx->cur_tech].npasses) {
             fx->cur_pass = (int)A(1);

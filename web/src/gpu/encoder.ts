@@ -141,6 +141,10 @@ export class Encoder {
   // 8 sampler keys; [0] = -1 when the pass has none bound yet)
   private dyn = new Uint32Array(3);
   private b1 = new Int32Array(17);
+  // per-frame scratch, reused so that a frame allocates neither: the previous draw's PS parameters (the projection
+  // and fog vectors that make a slot shared) and the targets touched so far (a pass on one loads instead of clearing)
+  private lastPF = new Float32Array(8);
+  private touched = new Set<number>();
 
   // layouts and built-in pipelines
   private bgl0: GPUBindGroupLayout; private bgl1: GPUBindGroupLayout; private bgl1c: GPUBindGroupLayout;
@@ -813,12 +817,13 @@ export class Encoder {
     if (this.pStage.length < (dn + 1) * (PSLOT / 4)) this.pStage = new Float32Array((dn + 64) * (PSLOT / 4));
     const ps = this.pStage;
     let pslots = 0, lastPsci = -1, lastAref = NaN;
-    const lastPF = new Float32Array(8);
+    const lastPF = this.lastPF;
 
     let pass: GPURenderPassEncoder | null = null;
     let curT = -1, curZ = -1, realZ = false, passKey = -2, passCube = -1;
     let screenTouched = false;
-    const touched = new Set<number>();
+    const touched = this.touched;
+    touched.clear();
     let clearArgb = u32[fw + F.clearArgb];
     let cPipe: GPURenderPipeline | null = null, cSrc = -1, cK = -1, cP = -1, cBcol = -1, cIx = '';
     // the pass's size, the scissor in effect in it (a GwDraw.clip value; 0 = the whole target), whether a split

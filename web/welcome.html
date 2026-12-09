@@ -2973,11 +2973,25 @@
           if (!parts.length) return;
           let cur = rootDir;
           for (let i = 0; i < parts.length - 1; i++) {
-            cur = await cur.getDirectoryHandle(parts[i], { create: true });
+            try {
+              cur = await cur.getDirectoryHandle(parts[i], { create: true });
+            } catch (err) {
+              if (err && err.name === "TypeMismatchError") {
+                await cur.removeEntry(parts[i], { recursive: true });
+                cur = await cur.getDirectoryHandle(parts[i], { create: true });
+              } else throw err;
+            }
           }
-          const fh = await cur.getFileHandle(parts[parts.length - 1], {
-            create: true,
-          });
+          const leaf = parts[parts.length - 1];
+          let fh;
+          try {
+            fh = await cur.getFileHandle(leaf, { create: true });
+          } catch (err) {
+            if (err && err.name === "TypeMismatchError") {
+              await cur.removeEntry(leaf, { recursive: true });
+              fh = await cur.getFileHandle(leaf, { create: true });
+            } else throw err;
+          }
           const w = await fh.createWritable();
           await w.write(bytes);
           await w.close();
@@ -2989,11 +3003,50 @@
           return n + " B";
         }
 
+        function normalizeSavePath(p) {
+          const clean = String(p || "")
+            .replace(/\\/g, "/")
+            .replace(/^\/+/, "")
+            .replace(/\/+/g, "/");
+          if (!clean) return "";
+          const parts = clean.split("/").filter(Boolean);
+          if (!parts.length || parts.some((part) => part === "." || part === "..")) return "";
+          const base = parts[parts.length - 1] || "";
+          if (!base) return "";
+          if (base === "registry.txt" || base === "autotest-script.txt") return base;
+          const lower = parts.map((part) => part.toLowerCase());
+          const nfsIdx = lower.indexOf("nfs prostreet");
+          if (nfsIdx >= 0) {
+            const rel = parts.slice(nfsIdx);
+            if (rel.length < 2) return "";
+            if (rel.length === 2) return rel[0] + "/" + rel[1] + "/" + rel[1];
+            return rel.join("/");
+          }
+          if (parts.length === 1) return "NFS ProStreet/" + base + "/" + base;
+          return "NFS ProStreet/" + parts.join("/");
+        }
+
         async function refreshSaves() {
           if (!savesListEl) return;
           try {
             const dir = await getSaveDir(false);
-            const entries = await walkSaveDir(dir);
+            let entries = await walkSaveDir(dir);
+            let migrated = false;
+            for (const entry of entries) {
+              const target = normalizeSavePath(entry.path);
+              const shouldMigrate =
+                target &&
+                target !== entry.path &&
+                (entry.path.indexOf("/") < 0 ||
+                  entry.path.toLowerCase().startsWith("nfs prostreet/"));
+              if (shouldMigrate) {
+                const bytes = await (await entry.handle.getFile()).arrayBuffer();
+                await entry.parent.removeEntry(entry.name);
+                await writeNestedFile(dir, target, bytes);
+                migrated = true;
+              }
+            }
+            if (migrated) entries = await walkSaveDir(dir);
             entries.sort((a, b) => a.path.localeCompare(b.path));
             if (playStatSaves)
               playStatSaves.textContent = String(entries.length);
@@ -3044,6 +3097,58 @@
           }
         }
 
+        async function unzipEntries(buf) {
+          const u8 = new Uint8Array(buf);
+          const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+          let eocd = -1;
+          for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+            if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+          }
+          if (eocd < 0) throw new Error("Invalid zip archive");
+          const cdOff = dv.getUint32(eocd + 16, true);
+          const count = dv.getUint16(eocd + 10, true);
+          if (cdOff < 0 || cdOff > u8.length) throw new Error("Invalid zip archive");
+          const dec = new TextDecoder();
+          const out = [];
+          let p = cdOff;
+          for (let i = 0; i < count && p + 46 <= u8.length; i++) {
+            if (dv.getUint32(p, true) !== 0x02014b50) break;
+            const method = dv.getUint16(p + 10, true);
+            const compSize = dv.getUint32(p + 20, true);
+            const nameLen = dv.getUint16(p + 28, true);
+            const extraLen = dv.getUint16(p + 30, true);
+            const cmtLen = dv.getUint16(p + 32, true);
+            const lfhOff = dv.getUint32(p + 42, true);
+            const next = p + 46 + nameLen + extraLen + cmtLen;
+            if (next > u8.length || lfhOff < 0 || lfhOff + 30 > u8.length) {
+              throw new Error("Invalid zip archive");
+            }
+            const name = dec.decode(u8.subarray(p + 46, p + 46 + nameLen));
+            p = next;
+            if (name.endsWith("/") || dv.getUint32(lfhOff, true) !== 0x04034b50) continue;
+            const lNameLen = dv.getUint16(lfhOff + 26, true);
+            const lExtraLen = dv.getUint16(lfhOff + 28, true);
+            const dataStart = lfhOff + 30 + lNameLen + lExtraLen;
+            const dataEnd = dataStart + compSize;
+            if (dataStart < 0 || dataEnd > u8.length) throw new Error("Invalid zip archive");
+            const comp = u8.subarray(dataStart, dataEnd);
+            let data;
+            if (method === 0) {
+              data = comp.slice();
+            } else if (method === 8) {
+              const ds = new DecompressionStream("deflate-raw");
+              const w = ds.writable.getWriter();
+              await w.write(comp);
+              await w.close();
+              data = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+            } else {
+              continue;
+            }
+            out.push({ name, data });
+          }
+          return out;
+        }
+
         async function importFiles(files) {
           if (!files.length) return;
           if (savesStatusEl)
@@ -3053,6 +3158,16 @@
             const dir = await getSaveDir(true);
             let imported = 0;
             for (const f of files) {
+              if (f.name.toLowerCase().endsWith(".zip")) {
+                const items = await unzipEntries(await f.arrayBuffer());
+                for (const item of items) {
+                  const target = normalizeSavePath(item.name);
+                  if (!target) continue;
+                  await writeNestedFile(dir, target, item.data);
+                  imported++;
+                }
+                continue;
+              }
               if (f.name.endsWith(".json")) {
                 try {
                   const data = JSON.parse(await f.text());
@@ -3061,7 +3176,7 @@
                       const bin = Uint8Array.from(atob(item.base64), (c) =>
                         c.charCodeAt(0),
                       );
-                      await writeNestedFile(dir, item.name, bin);
+                      await writeNestedFile(dir, normalizeSavePath(item.name), bin);
                       imported++;
                     }
                     continue;
@@ -3074,13 +3189,12 @@
                 if (idx >= 0) rel = rel.slice(idx);
                 else {
                   const parts = rel.split("/").filter(Boolean);
-                  rel = parts.length > 1 ? parts.slice(1).join("/") : f.name;
+                  rel = normalizeSavePath(
+                    parts.length > 1 ? parts.slice(1).join("/") : f.name,
+                  );
                 }
               } else {
-                rel =
-                  f.name === "registry.txt" || f.name === "autotest-script.txt"
-                    ? f.name
-                    : "NFS ProStreet/" + f.name;
+                rel = normalizeSavePath(f.name);
               }
               await writeNestedFile(dir, rel, await f.arrayBuffer());
               imported++;

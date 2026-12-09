@@ -331,6 +331,9 @@ if (q.has('gpu')) {
   const adapter = await navigator.gpu?.requestAdapter();
   if (!adapter) log('[gpu] no WebGPU adapter');
   else {
+    const ai = (adapter as unknown as { info?: { vendor?: string; architecture?: string; device?: string; description?: string } }).info;
+    log(`[gpu] adapter ${ai?.vendor ?? '?'}${ai?.architecture ? `/${ai.architecture}` : ''}${ai?.description ? ` ${ai.description}` : ''}` +
+      `${adapter.features.has('texture-compression-bc') ? ' bc' : ' no-bc'}${adapter.features.has('timestamp-query') ? ' timestamp-query' : ''}`);
     const dev = await adapter.requestDevice({ requiredFeatures: adapter.features.has('texture-compression-bc') ? ['texture-compression-bc'] : [] });
     (globalThis as any).prostreetGpuRefs = { adapter, dev };      // held: Chrome drops a device whose adapter is collected
     const format = navigator.gpu.getPreferredCanvasFormat();
@@ -349,9 +352,31 @@ if (q.has('gpu')) {
         return await new Promise<string>(res => { const fr = new FileReader(); fr.onload = () => res(fr.result as string); fr.readAsDataURL(b); });
       };
       let lastLog = performance.now();
+      // ?perf: a small overlay with the split of each frame's page-thread cost, so a stutter can be
+      // attributed (pump/encode vs uploads vs pipelines vs GPU wait) without DevTools.
+      const perf = q.has('perf') && q.get('perf') !== '0' ? document.createElement('div') : null;
+      if (perf) {
+        perf.id = 'perf';
+        perf.style.cssText = 'position:fixed;top:8px;left:8px;z-index:50;padding:7px 9px;border-radius:6px;background:rgba(0,0,0,.72);color:#9f9;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;pointer-events:none;text-shadow:0 0 2px #000';
+        document.body.append(perf);
+      }
+      let pt = performance.now(), pf = 0, pp = 0, pu = 0, ppi = 0, pd = 0, perfAt = 0;
       const tick = () => {
         pl.pump(); (globalThis as any).prostreetFrames = pl.stats.frames;
-        if (performance.now() - lastLog > 30000) { lastLog = performance.now(); log(`[gpu] ${JSON.stringify({ ...pl.stats, notes: pl.stats.notes.length })}`); }
+        const now = performance.now();
+        if (perf && now - perfAt >= 500) {
+          const dt = (now - pt) / 1000, s = pl.stats, df = s.frames - pf, rate = (v: number, was: number) => (v - was) / dt;
+          const fps = df / dt;
+          perf.textContent =
+            `${fps.toFixed(1)} fps   ${df > 0 ? (1000 / fps).toFixed(1) : '--'} ms\n` +
+            `pump ${df > 0 ? ((s.pumpMs - pp) / df).toFixed(2) : '--'} ms/frame (max ${s.pumpMsMax.toFixed(1)})\n` +
+            `upload ${rate(s.uploadMs, pu).toFixed(2)} ms/s   pipe ${rate(s.pipeMs, ppi).toFixed(2)} ms/s\n` +
+            `draws ${s.draws} (${df > 0 ? ((s.draws - pd) / df).toFixed(1) : '--'}/frame)   passes ${s.passes}\n` +
+            `inFlight ${s.inFlight}/2   tex ${s.texMB} MB   errors ${s.errors}   skipped ${s.skipped}\n` +
+            `game ${s.gameFrames} frames   blocked ${s.waits}x   ahead ${s.ahead}/2 (${s.aheadSamples ? (100 * s.ahead2 / s.aheadSamples).toFixed(0) : '--'}%)`;
+          pt = now; pf = s.frames; pp = s.pumpMs; pu = s.uploadMs; ppi = s.pipeMs; pd = s.draws; perfAt = now;
+        }
+        if (now - lastLog > 30000) { lastLog = now; log(`[gpu] ${JSON.stringify({ ...pl.stats, notes: pl.stats.notes.length })}`); }
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);

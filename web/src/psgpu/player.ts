@@ -33,7 +33,15 @@ interface Shader { kind: number; mod: GPUShaderModule | null; ins: number[]; sam
 interface Target { view: GPUTextureView; tex: GPUTexture; w: number; h: number; format: GPUTextureFormat; key: string; texId: number }
 
 export interface PlayerStats { frames: number; draws: number; skipped: number; passes: number; pipelines: number; submits: number; errors: number; notes: string[];
-  texMB: number; bufMB: number; textures: number; buffers: number }
+  texMB: number; bufMB: number; textures: number; buffers: number;
+  /** page-thread replay cost, cumulative ms: pump() wall time, texture creation/upload/unpack, render pipeline creation */
+  pumpMs: number; pumpMsMax: number; uploadMs: number; uploadMsMax: number; pipeMs: number; pipeMsMax: number;
+  /** frames submitted and not yet reported done by the GPU (0..2): 2 means the game is waiting on the GPU */
+  inFlight: number;
+  /** the game thread's counters from the shared control page: frames it wrote, and times it blocked at GR_MAX_AHEAD */
+  gameFrames: number; waits: number;
+  /** game frames produced minus frames the page consumed (0..GR_MAX_AHEAD), and samples where that was at the max */
+  ahead: number; ahead2: number; aheadSamples: number }
 
 // D3DDECLTYPE: WebGPU format, the shader's scale for it, its components, BGRA
 const VFMT: [GPUVertexFormat, number, number, boolean][] = [
@@ -123,7 +131,9 @@ struct QO { @builtin(position) pos: vec4f, @location(0) uv: vec2f }
 `;
 
 export class Player {
-  stats: PlayerStats = { frames: 0, draws: 0, skipped: 0, passes: 0, pipelines: 0, submits: 0, errors: 0, notes: [], texMB: 0, bufMB: 0, textures: 0, buffers: 0 };
+  stats: PlayerStats = { frames: 0, draws: 0, skipped: 0, passes: 0, pipelines: 0, submits: 0, errors: 0, notes: [], texMB: 0, bufMB: 0, textures: 0, buffers: 0,
+    pumpMs: 0, pumpMsMax: 0, uploadMs: 0, uploadMsMax: 0, pipeMs: 0, pipeMsMax: 0, inFlight: 0,
+    gameFrames: 0, waits: 0, ahead: 0, ahead2: 0, aheadSamples: 0 };
   private texBytes = new Map<number, number>();
   private u8!: Uint8Array; private u32!: Uint32Array; private i32!: Int32Array; private f32!: Float32Array;
   private ring = 0; private cap = 0; private tail = 0;
@@ -183,7 +193,14 @@ export class Player {
     this.quadL = dev.createBindGroupLayout({ entries: [
       { binding: 0, visibility: V | F, buffer: { type: 'uniform' } },
       { binding: 1, visibility: F, texture: {} }, { binding: 2, visibility: F, sampler: {} }] });
-    void dev.lost.then(i => log(`[gpu] device lost (${i.reason}): ${i.message}; last commands: ${this.recent.join(' | ')}`));
+    void dev.lost.then(i => {
+      const cmds: string[] = [];
+      for (let k = Math.max(0, this.recentN - 40); k < this.recentN; k++) {
+        const j = (k % 40) * 3;
+        cmds.push(`${this.recentRing[j]}:${(this.recentRing[j + 1] >>> 0).toString(16)},${(this.recentRing[j + 2] >>> 0).toString(16)}`);
+      }
+      log(`[gpu] device lost (${i.reason}): ${i.message}; last commands: ${cmds.join(' | ')}`);
+    });
     dev.addEventListener('uncapturederror', (e) => {
       this.stats.errors++;
       if (this.stats.errors <= 10) this.log(`[gpu] ${(e as GPUUncapturedErrorEvent).error.message.slice(0, 300)}`);
@@ -210,16 +227,32 @@ export class Player {
   onWorkDone: (() => void) | null = null;
 
   hasPending(): boolean {
-    if (this.inFlight >= 2) return false;
+    if (this.inFlight >= 3) return false;
     this.views8();
     return (Atomics.load(this.i32, this.ctl / 4 + 5) >>> 0) !== this.tail;
   }
 
   /** Replays what the game has written, for at most `budget` ms; returns the frames presented. */
   pump(budget = 16): number {
+    const t0 = performance.now();
+    const n = this.pumpBody(budget);
+    const dt = performance.now() - t0;
+    this.stats.pumpMs += dt;
+    if (dt > this.stats.pumpMsMax) this.stats.pumpMsMax = dt;
+    this.stats.inFlight = this.inFlight;
+    return n;
+  }
+
+  private pumpBody(budget: number): number {
     this.views8();
-    if (this.inFlight >= 2) return 0;
     const t0 = performance.now(), c4 = this.ctl / 4;
+    const gf = Atomics.load(this.i32, c4 + 8), gd = Atomics.load(this.i32, c4 + 9);
+    this.stats.gameFrames = gf;
+    this.stats.waits = Atomics.load(this.i32, c4 + 11) >>> 0;
+    this.stats.ahead = gf - gd;
+    this.stats.aheadSamples++;
+    if (gf - gd >= 2) this.stats.ahead2++;
+    if (this.inFlight >= 3) return 0;
     let frames = 0;
     for (;;) {
       const head = Atomics.load(this.i32, c4 + 5) >>> 0;
@@ -233,7 +266,7 @@ export class Player {
         this.tail = (this.tail + 8 + len) >>> 0;
         if (op === Op.FRAME || ++n >= 256) break;
       }
-      if (this.inFlight >= 2) {
+      if (this.inFlight >= 3) {
         Atomics.store(this.i32, c4 + 6, this.tail | 0); Atomics.notify(this.i32, c4 + 6);
         break;
       }
@@ -247,11 +280,23 @@ export class Player {
   // ---- commands ----
   private w(a: number, i: number) { return this.u32[a / 4 + i]; }
 
-  private recent: string[] = [];
+  private lastPipe: GPURenderPipeline | null = null;
+  private lastG1: GPUBindGroup | null = null;
+  private lastVx = -1; private lastVy = -1; private lastVw = -1; private lastVh = -1;
+  private lastZmin = -1; private lastZmax = -1;
+  private lastSx = -1; private lastSy = -1; private lastSw = -1; private lastSh = -1;
+  private lastRt0 = -1; private lastRt1 = -1; private lastRt2 = -1; private lastRt3 = -1; private lastDs = -1;
+  private lastTargets: { cols: (Target | null)[]; depth: Target | null; w: number; h: number } | null = null;
+  private recentRing = new Int32Array(40 * 3);
+  private recentN = 0;
+  private dynOff: [number, number, number] = [0, 0, 0];
   private cmd(op: number, a: number, len: number): boolean {
     const w = (i: number) => this.u32[a / 4 + i];
-    this.recent.push(`${op}:${[0, 1, 2, 3, 4, 5, 6].slice(0, Math.min(7, len / 4)).map(i => w(i).toString(16)).join(',')}`);
-    if (this.recent.length > 40) this.recent.shift();
+    const rj = (this.recentN % 40) * 3;
+    this.recentRing[rj] = op;
+    this.recentRing[rj + 1] = len >= 4 ? (this.u32[a / 4] | 0) : 0;
+    this.recentRing[rj + 2] = len >= 8 ? (this.u32[a / 4 + 1] | 0) : 0;
+    this.recentN++;
     switch (op) {
       case Op.PAD: case Op.STATE: case Op.STATE_END: case Op.TSS: case Op.TRANSFORM: case Op.CLIPPLANE: case Op.STREAM_FREQ:
         if (op === Op.STREAM_FREQ && w(0) < 16) this.st[w(0)].freq = w(1);
@@ -273,7 +318,7 @@ export class Player {
       case Op.SHADER: this.defShader(a); break;
       case Op.FREE: this.free(w(0)); break;
       case Op.RS: if (w(0) < 256) this.rs[w(0)] = w(1); break;
-      case Op.SS: if (w(0) < 20 && w(1) < 14) this.ss[w(0)][w(1)] = w(2); break;
+      case Op.SS: if (w(0) < 20 && w(1) < 14) { this.ss[w(0)][w(1)] = w(2); this.ssKeys[w(0)] = ''; } break;
       case Op.TEXTURE: if (w(0) < 20) this.tex[w(0)] = w(1); break;
       case Op.VS: this.vs = w(0); break;
       case Op.PS: this.ps = w(0); break;
@@ -318,9 +363,19 @@ export class Player {
   }
 
   private note(s: string) { if (!this.stats.notes.includes(s)) { this.stats.notes.push(s); this.log(`[gpu] ${s}`); } }
+  private addUpload(ms: number) { this.stats.uploadMs += ms; if (ms > this.stats.uploadMsMax) this.stats.uploadMsMax = ms; }
+  private addPipe(ms: number) { this.stats.pipeMs += ms; if (ms > this.stats.pipeMsMax) this.stats.pipeMsMax = ms; }
 
   // ---- resources ----
   private defTex(id: number, type: number, w: number, h: number, levels: number, fmt: number, usage: number) {
+    const t0 = performance.now();
+    this.defTexBody(id, type, w, h, levels, fmt, usage);
+    const ms = performance.now() - t0;
+    this.addUpload(ms);
+    if (ms > 20 && this.stats.notes.length < 20) this.note(`slow texture create ${id.toString(16)} ${w}x${h} x${levels}: ${ms.toFixed(0)} ms`);
+  }
+
+  private defTexBody(id: number, type: number, w: number, h: number, levels: number, fmt: number, usage: number) {
     this.free(id);
     w = Math.max(1, w); h = Math.max(1, h);
     const rt = (usage & 1) !== 0, depth = (usage & 2) !== 0 || isDepthFmt(fmt);
@@ -339,6 +394,14 @@ export class Player {
   }
 
   private texData(a: number, id: number, index: number, w: number, h: number, pitch: number, row0: number, rows: number) {
+    const t0 = performance.now();
+    this.texDataBody(a, id, index, w, h, pitch, row0, rows);
+    const ms = performance.now() - t0;
+    this.addUpload(ms);
+    if (ms > 20 && this.stats.notes.length < 20) this.note(`slow texture upload ${id.toString(16)} ${w}x${h} rows ${rows}: ${ms.toFixed(0)} ms`);
+  }
+
+  private texDataBody(a: number, id: number, index: number, w: number, h: number, pitch: number, row0: number, rows: number) {
     let t = this.texs.get(id), texture: GPUTexture, mip = 0, layer = 0, conv: Conv, format: GPUTextureFormat, fmt: number;
     if (t) {
       mip = index % t.levels; layer = Math.floor(index / t.levels); texture = t.gpu; conv = t.conv; format = t.format; fmt = t.fmt;
@@ -481,7 +544,7 @@ export class Player {
     if (!this.enc) this.enc = this.dev.createCommandEncoder();
     return this.enc;
   }
-  private endPass() { if (this.pass) { this.pass.end(); this.pass = null; this.passKey = ''; this.passTexIds.clear(); } }
+  private endPass() { if (this.pass) { this.pass.end(); this.pass = null; this.passKey = ''; this.lastTargets = null; this.lastRt0 = -1; this.passTexIds.clear(); } }
   private submit() {
     this.endPass();
     if (!this.enc) { this.inSubmit.clear(); return; }
@@ -524,10 +587,17 @@ export class Player {
   }
 
   private beginPass(clear?: { flags: number; color: GPUColor; z: number; stencil: number }) {
+    const rt0 = this.rt[0] || this.bb;
+    if (this.pass && !clear && this.lastTargets && rt0 === this.lastRt0 && this.rt[1] === this.lastRt1 && this.rt[2] === this.lastRt2 && this.rt[3] === this.lastRt3 && this.ds === this.lastDs) {
+      return this.lastTargets;
+    }
     const T = this.targets();
     if (!T) return null;
     const key = T.cols.map(c => c?.key ?? '-').join(',') + '|' + (T.depth?.key ?? '-');
-    if (this.pass && this.passKey === key && !clear) return T;
+    if (this.pass && this.passKey === key && !clear) {
+      this.lastTargets = T; this.lastRt0 = rt0; this.lastRt1 = this.rt[1]; this.lastRt2 = this.rt[2]; this.lastRt3 = this.rt[3]; this.lastDs = this.ds;
+      return T;
+    }
     this.endPass();
     const enc = this.encoder();
     const cc = (c: Target | null): GPURenderPassColorAttachment | null => c ? {
@@ -538,7 +608,9 @@ export class Player {
       depthLoadOp: clear && (clear.flags & 2) ? 'clear' : 'load', depthStoreOp: 'store', depthClearValue: clear?.z ?? 1,
       stencilLoadOp: clear && (clear.flags & 4) ? 'clear' : 'load', stencilStoreOp: 'store', stencilClearValue: clear?.stencil ?? 0 };
     this.pass = enc.beginRenderPass(desc);
+    this.lastPipe = null; this.lastG1 = null; this.lastVx = -1; this.lastSx = -1;
     this.passKey = key; this.passTargets = T.cols.filter((c): c is Target => !!c); this.passDepth = T.depth;
+    this.lastTargets = T; this.lastRt0 = rt0; this.lastRt1 = this.rt[1]; this.lastRt2 = this.rt[2]; this.lastRt3 = this.rt[3]; this.lastDs = this.ds;
     for (const c of T.cols) if (c) { this.inSubmit.add(c.tex); if (c.texId) this.passTexIds.add(c.texId); }
     if (T.depth) { this.inSubmit.add(T.depth.tex); if (T.depth.texId) this.passTexIds.add(T.depth.texId); }
     this.stats.passes++;
@@ -569,9 +641,11 @@ export class Player {
     const pk = `${kind}:${fmt}`;
     let pipe = this.quadPipes.get(pk);
     if (!pipe) {
+      const t0 = performance.now();
       pipe = this.dev.createRenderPipeline({ layout: this.dev.createPipelineLayout({ bindGroupLayouts: [this.quadL] }),
         vertex: { module: this.quadMod, entryPoint: 'vs' }, fragment: { module: this.quadMod, entryPoint: kind, targets: [{ format: fmt }] },
         primitive: { topology: 'triangle-strip' } });
+      this.addPipe(performance.now() - t0);
       this.quadPipes.set(pk, pipe);
     }
     const ub = this.dev.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -650,7 +724,6 @@ export class Player {
       const lin = (f: number) => f >= 2 ? 'linear' : 'nearest';
       const desc: GPUSamplerDescriptor = { addressModeU: ADDR[u] ?? 'repeat', addressModeV: ADDR[v] ?? 'repeat', addressModeW: ADDR[ww] ?? 'repeat',
         magFilter: lin(mag), minFilter: lin(min), mipmapFilter: mip >= 2 ? 'linear' : 'nearest', lodMaxClamp: mip === 0 ? 0 : 32 };
-      if (mag >= 2 && min >= 2 && mip >= 2 && (min === 3 || mag === 3) && aniso > 1) desc.maxAnisotropy = Math.min(16, aniso);
       s = this.dev.createSampler(desc);
     }
     this.samplers.set(key, s);
@@ -771,6 +844,7 @@ export class Player {
     if (pipe === undefined) {
       const layout = this.plLayout(PS.samp, VS.vsamp);
       this.dev.pushErrorScope('validation');
+      const tp = performance.now();
       pipe = this.dev.createRenderPipeline({
         layout,
         vertex: { module: VS.mod, entryPoint: 'main', buffers: vbl, constants: consts },
@@ -781,6 +855,7 @@ export class Player {
           stencilFront: stencilOn ? front_s : undefined, stencilBack: stencilOn ? back_s : undefined,
           stencilReadMask: stencilOn ? R[58] & 0xFF : 0xFF, stencilWriteMask: stencilOn ? R[59] & 0xFF : 0 } : undefined,
       });
+      this.addPipe(performance.now() - tp);
       const p = pipe;
       this.pipes.set(key, p);
       this.stats.pipelines++;
@@ -810,17 +885,27 @@ export class Player {
     const dkOff = ualloc(this.dkU8);
     const p2 = this.pass!;
     void pass;
-    p2.setPipeline(pipe);
-    p2.setBindGroup(0, this.g0, [this.vkOff, this.pkOff, dkOff]);
-    p2.setBindGroup(1, this.g1(PS.samp, VS.vsamp));
+    if (pipe !== this.lastPipe) { p2.setPipeline(pipe); this.lastPipe = pipe; }
+    this.dynOff[0] = this.vkOff; this.dynOff[1] = this.pkOff; this.dynOff[2] = dkOff;
+    p2.setBindGroup(0, this.g0, this.dynOff);
+    const bg1 = this.g1(PS.samp, VS.vsamp);
+    if (bg1 !== this.lastG1) { p2.setBindGroup(1, bg1); this.lastG1 = bg1; }
     // viewport and scissor, inside the target as WebGPU requires
     const vx = Math.max(0, Math.min(this.vp[0], T.w - 1)), vy = Math.max(0, Math.min(this.vp[1], T.h - 1));
     const vw = Math.max(1, Math.min(this.vp[2], T.w - vx)), vh = Math.max(1, Math.min(this.vp[3], T.h - vy));
-    p2.setViewport(vx, vy, vw, vh, Math.min(1, Math.max(0, this.vp[4])), Math.min(1, Math.max(0, this.vp[5])));
-    if (R[174]) {
-      const x0 = Math.max(0, Math.min(this.sc[0], T.w)), y0 = Math.max(0, Math.min(this.sc[1], T.h));
-      p2.setScissorRect(x0, y0, Math.max(0, Math.min(this.sc[2], T.w) - x0), Math.max(0, Math.min(this.sc[3], T.h) - y0));
-    } else p2.setScissorRect(0, 0, T.w, T.h);
+    const zmin = Math.min(1, Math.max(0, this.vp[4])), zmax = Math.min(1, Math.max(0, this.vp[5]));
+    if (vx !== this.lastVx || vy !== this.lastVy || vw !== this.lastVw || vh !== this.lastVh || zmin !== this.lastZmin || zmax !== this.lastZmax) {
+      p2.setViewport(vx, vy, vw, vh, zmin, zmax);
+      this.lastVx = vx; this.lastVy = vy; this.lastVw = vw; this.lastVh = vh; this.lastZmin = zmin; this.lastZmax = zmax;
+    }
+    const sx = R[174] ? Math.max(0, Math.min(this.sc[0], T.w)) : 0;
+    const sy = R[174] ? Math.max(0, Math.min(this.sc[1], T.h)) : 0;
+    const sw = R[174] ? Math.max(0, Math.min(this.sc[2], T.w) - sx) : T.w;
+    const sh = R[174] ? Math.max(0, Math.min(this.sc[3], T.h) - sy) : T.h;
+    if (sx !== this.lastSx || sy !== this.lastSy || sw !== this.lastSw || sh !== this.lastSh) {
+      p2.setScissorRect(sx, sy, sw, sh);
+      this.lastSx = sx; this.lastSy = sy; this.lastSw = sw; this.lastSh = sh;
+    }
     if (stencilOn) p2.setStencilReference(R[57] & 0xFF);
     if (blendS) p2.setBlendConstant({ r: (R[193] >>> 16 & 255) / 255, g: (R[193] >>> 8 & 255) / 255, b: (R[193] & 255) / 255, a: (R[193] >>> 24) / 255 });
     // vertex buffers
@@ -880,34 +965,53 @@ export class Player {
   // objects go only when the page's garbage collector runs)
   private g1s = new Map<string, GPUBindGroup>();
   private dummyViews: GPUTextureView[] = [];
+  private samplerKey(S: Uint32Array): string {
+    return `${S[1]},${S[2]},${S[3]},${S[5]},${S[6]},${S[7]},${S[10]}`;
+  }
+  private ssKeys: string[] = Array.from({ length: 20 }, () => '');
+  private ssKey(idx: number): string {
+    let k = this.ssKeys[idx];
+    if (!k) { k = this.samplerKey(this.ss[idx]); this.ssKeys[idx] = k; }
+    return k;
+  }
   private g1(samp: number, vsamp: number): GPUBindGroup {
     if (!this.dummyViews.length)
       this.dummyViews = [this.white.createView(), this.white.createView(), this.whiteCube.createView({ dimension: 'cube' }), this.vol.createView({ dimension: '3d' })];
-    const parts: (string | number)[] = [samp, vsamp];
-    const res: [GPUTextureView, string][] = [];
-    for (const [mask, n, s0] of [[samp, 16, 0], [vsamp, 4, 16]])
+    let key = `${samp}|${vsamp}`;
+    for (let s = 0; s < 16; s++) {
+      const d = (samp >>> (2 * s)) & 3;
+      if (!d) continue;
+      const t = this.texs.get(this.tex[s]);
+      const tid = (t && t.dim === d && !this.passTexIds.has(t.id) && !t.format.startsWith('depth')) ? (this.inSubmit.add(t.gpu), t.id) : -d;
+      key += `|${tid}:${this.ssKey(s)}`;
+    }
+    if (vsamp) {
+      for (let s = 0; s < 4; s++) {
+        const d = (vsamp >>> (2 * s)) & 3;
+        if (!d) continue;
+        const t = this.texs.get(this.tex[16 + s]);
+        const tid = (t && t.dim === d && !this.passTexIds.has(t.id) && !t.format.startsWith('depth')) ? (this.inSubmit.add(t.gpu), t.id) : -d;
+        key += `|${tid}:${this.ssKey(16 + s)}`;
+      }
+    }
+    let bg = this.g1s.get(key);
+    if (bg) return bg;
+    const entries: GPUBindGroupEntry[] = [];
+    for (let passIdx = 0; passIdx < 2; passIdx++) {
+      const mask = passIdx === 0 ? samp : vsamp;
+      const base = passIdx === 0 ? 0 : 32;
+      const s0 = passIdx === 0 ? 0 : 16;
+      const n = passIdx === 0 ? 16 : 4;
       for (let s = 0; s < n; s++) {
         const d = (mask >>> (2 * s)) & 3;
         if (!d) continue;
         const t = this.texs.get(this.tex[s0 + s]);
-        const S = this.ss[s0 + s];
-        const sk = [S[1], S[2], S[3], S[5], S[6], S[7], S[10]].join(',');
-        if (t && t.dim === d && !this.passTexIds.has(t.id) && !t.format.startsWith('depth')) {
-          res.push([t.view, sk]); parts.push(t.id, sk); this.inSubmit.add(t.gpu);
-        } else { res.push([this.dummyViews[d], sk]); parts.push(-d, sk); }
-      }
-    const key = parts.join('|');
-    let bg = this.g1s.get(key);
-    if (bg) return bg;
-    const entries: GPUBindGroupEntry[] = [];
-    let k = 0;
-    for (const [mask, base, n] of [[samp, 0, 16], [vsamp, 32, 4]])
-      for (let s = 0; s < n; s++) {
-        if (!((mask >>> (2 * s)) & 3)) continue;
-        const [view, sk] = res[k++];
+        const view = (t && t.dim === d && !this.passTexIds.has(t.id) && !t.format.startsWith('depth')) ? t.view : this.dummyViews[d];
+        const sk = this.ssKey(s0 + s);
         entries.push({ binding: base + 2 * s, resource: view });
         entries.push({ binding: base + 2 * s + 1, resource: this.sampler(sk) });
       }
+    }
     bg = this.dev.createBindGroup({ layout: this.g1Layout(samp, vsamp), entries });
     if (this.g1s.size > 20000) this.g1s.clear();
     this.g1s.set(key, bg);
@@ -927,9 +1031,11 @@ export class Player {
     }
     this.submit();
     this.inFlight++;
+    this.stats.inFlight = this.inFlight;
     void this.dev.queue.onSubmittedWorkDone().then(() => {
       this.inFlight--;
-      if (this.inFlight < 2) this.onWorkDone?.();
+      this.stats.inFlight = this.inFlight;
+      if (this.inFlight < 3) this.onWorkDone?.();
     });
     this.stats.frames++;
     const c4 = this.ctl / 4;

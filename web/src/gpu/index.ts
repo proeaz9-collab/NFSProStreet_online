@@ -247,7 +247,20 @@ export async function attachRenderer(proc: GameProcess, canvas: HTMLCanvasElemen
     proc.exited.then((code): never => { throw new Error(`the game ended (code ${code}) before it registered its graphics`); })]);
   const [reg, vreg] = await Promise.all([untilExit(proc.registered(HostKind.Gpu)), untilExit(proc.registered(HostKind.Vsync))]).catch(giveUp);
   const mem = proc.memory;
-  const i32 = () => new Int32Array(mem.buffer), u32 = () => new Uint32Array(mem.buffer);
+  // Typed views over the game's shared memory, remade only when the memory grows (memory.ts MemoryBuffer: a new
+  // buffer on each growth, so an identity/byteLength check catches it).  The frame path reads the memory several
+  // times a frame (the frame's fields, the display clock, the stats), and a view each time was an object a call.
+  let memBuf: ArrayBufferLike | null = null, memBytes = -1;
+  let vI32: Int32Array = new Int32Array(0), vU32: Uint32Array = new Uint32Array(0), vF64: Float64Array = new Float64Array(0);
+  const memViews = () => {
+    const b = mem.buffer;
+    if (b === memBuf && b.byteLength === memBytes) return;
+    memBuf = b; memBytes = b.byteLength;
+    vI32 = new Int32Array(b); vU32 = new Uint32Array(b); vF64 = new Float64Array(b);
+  };
+  const i32 = () => { memViews(); return vI32; };
+  const u32 = () => { memViews(); return vU32; };
+  const f64 = () => { memViews(); return vF64; };
   const cw = reg.ptr >>> 2;   // (unsigned: the runtime's memory may be at 2 GB or more, runtime/guest_span.h)
   {
     const u = u32();
@@ -715,8 +728,8 @@ export async function attachRenderer(proc: GameProcess, canvas: HTMLCanvasElemen
     const la = U[fw + F.k] + P.K_LAT;
     let tIn = 0;
     if (U[la >>> 2] === P.LAT_MAGIC && age.sub.length < 16384) {
-      const lt = new Float64Array(mem.buffer, la + 8, 2);
-      if (lt[0] > 0 && T0 + tSub - lt[0] < 2000) { tIn = lt[0]; age.hand.push(lt[1] - tIn); age.sub.push(T0 + tSub - tIn); }
+      const lt = f64(), o = (la + 8) >>> 3, lt0 = lt[o], lt1 = lt[o + 1];
+      if (lt0 > 0 && T0 + tSub - lt0 < 2000) { tIn = lt0; age.hand.push(lt1 - tIn); age.sub.push(T0 + tSub - tIn); }
     }
     device.queue.onSubmittedWorkDone().then(() => {
       inFlight--;
@@ -854,6 +867,8 @@ export async function attachRenderer(proc: GameProcess, canvas: HTMLCanvasElemen
   const RATES = [24, 30, 48, 50, 60, 72, 75, 90, 96, 100, 120, 144, 165, 180, 240, 360];
   const snap = (hzRaw: number) => { for (const r of RATES) if (Math.abs(hzRaw / r - 1) < 0.025) return r; return Math.round(hzRaw); };
   const iv: number[] = [];
+  // the median is taken over 4-frame spans, in a scratch reused every rAF (a display-rate loop: no array a frame)
+  const spans = new Float64Array(128);
   let lastT = 0, hz = 0, cand = 0, candSince = 0, rafHz = 0, rafId = 0;
   const raf = (t: number) => {
     if (!alive) return;
@@ -871,10 +886,11 @@ export async function attachRenderer(proc: GameProcess, canvas: HTMLCanvasElemen
       // whole milliseconds, so at 60 Hz an interval is 16 or 17 ms and their median at times said 62.5 Hz ("display
       // 63 Hz"), at 120 Hz always 125: not a standard rate, so the period went out unsnapped and the pacer lost its
       // vsync lock.  Over 4 frames the rounding is a quarter of a millisecond, inside snap()'s 2.5 %.
-      const sp: number[] = [];
-      for (let i = 3; i < iv.length; i++) sp.push((iv[i] + iv[i - 1] + iv[i - 2] + iv[i - 3]) / 4);
-      sp.sort((a, b) => a - b);
-      const med = sp[sp.length >> 1];
+      const sp = spans;
+      let n = 0;
+      for (let i = 3; i < iv.length && n < sp.length; i++) sp[n++] = (iv[i] + iv[i - 1] + iv[i - 2] + iv[i - 3]) / 4;
+      sp.subarray(0, n).sort();
+      const med = sp[n >> 1];
       rafHz = 1000 / med;
       const h = snap(rafHz);
       if (h !== cand) { cand = h; candSince = t; }
@@ -885,7 +901,7 @@ export async function attachRenderer(proc: GameProcess, canvas: HTMLCanvasElemen
       // nominal period of the snapped rate, like CADisplayLink.duration;
       // the game measures the real period from the timestamps itself
       const per = RATES.includes(hz) ? 1000 / hz : med;
-      const I = i32(), Fv = new Float64Array(mem.buffer);
+      const I = i32(), Fv = f64();
       Atomics.add(I, vw + P.V.seq, 1);
       Fv[vf + P.V.tsF64] = performance.timeOrigin + t; Fv[vf + P.V.periodF64] = per;
       Atomics.add(I, vw + P.V.seq, 1);

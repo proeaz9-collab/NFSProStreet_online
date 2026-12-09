@@ -719,6 +719,12 @@ static void resolve_case(char *path) {
 static struct { const char *name; uint32_t def; } const k_reg_defaults[] = {
     { "NotFirstTime", 1 },
     { "g_PerformanceLevel", 5 },
+    { "g_Width", 1280 },
+    { "g_Height", 720 },
+    { "g_CarLodLevel", 1 },
+    { "g_ShadowEnable", 2 },
+    { "g_SmokeEnable", 1 },
+    { "g_RoadReflectionEnable", 0 },
     { NULL, 0 }
 };
 #define REG_MAX 64
@@ -799,7 +805,7 @@ static const struct { const char *name; uint32_t off, def; int capped; } k_gfx[]
     { "g_CarDamageDetail",   0x60, 2, 1 },   /* Off, Low, High */
     { "g_TextureFiltering",  0x50, 2, 1 },   /* Bilinear, Trilinear, Anisotropic */
     { "g_WorldLodLevel",     0x2c, 2, 0 },   /* World detail */
-    { "g_WorldFXLevel",      0x34, 3, 0 },
+    { "g_WorldFXLevel",      0x34, 1, 0 },   /* Low: good lighting without heavy postfx passes */
     { "g_CarEffects",        0x38, 2, 0 },
     { "g_ShaderDetailLevel", 0x58, 3, 0 },
     { "ps_gfx_00",           0x00, 2, 0 },   /* set with the rows above */
@@ -2179,6 +2185,7 @@ int win32_call(CPU *c, uint32_t idx) {
          * an unterminated "game/" and overruns the caller's buffer. */
         char dir[512], cwd[400];
         if (!getcwd(cwd, sizeof cwd)) snprintf(cwd, sizeof cwd, "/tmp");
+        if (strcmp(cwd, "/") == 0) cwd[0] = '\0';
         snprintf(dir, sizeof dir, "C:%s\\savedata", cwd);
         for (char *q = dir; *q; q++) if (*q == '/') *q = '\\';
         size_t dl = strlen(dir);

@@ -88,6 +88,18 @@ const server = http.createServer((req, res) => {
     head(res, 200, 'application/json', Buffer.byteLength(body));
     return res.end(body);
   }
+  // /play: the local play page with this server's routes filled in (its own ?key=value override the defaults;
+  // ?perf=0 turns the frame-cost overlay off).  The welcome page's play links point at the hosted build instead.
+  if (p === '/play') {
+    const params = new URLSearchParams({
+      wasm: '/prostreet.wasm', pages: '40960', pool: '32', preopen: '.', savepreopen: '/savedata',
+      save: 'prostreet-save', gpu: '1', arg: 'artifacts/nfs.exe.unpacked', perf: '1',
+    });
+    params.append('env', 'PROSTREET_GPU=1');
+    for (const [k, v] of u.searchParams) if (k === 'env') params.append(k, v); else params.set(k, v);
+    head(res, 302, 'text/plain', 0, { Location: `/test/hostcheck.html?${params}` });
+    return res.end();
+  }
   if (p === '/prostreet.wasm') {
     const wasmPath = path.join(ROOT, 'out/wasm/prostreet.wasm');
     if (!fs.existsSync(wasmPath)) {
