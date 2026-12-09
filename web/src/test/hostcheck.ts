@@ -5,6 +5,8 @@ import { readWasmHeaderPages, wasmImportedMemoryPages } from '../host/wasm-mem';
 import { attachNet } from '../net/index';
 import { attachNetWorker } from '../net/remote';
 import { mainBurn } from './burn';
+import { allPads } from '../input/gamepad';
+import { proStreetPadKeys } from '../input/prostreet-pad';
 import { zip, unzip, type ZipEntry } from '../app/zip';
 
 const q = new URLSearchParams(location.search);
@@ -415,11 +417,20 @@ if (q.has('canvas') || q.has('gpu')) {
         Atomics.store(u32, 268 / 4, tail + 1);
       }
     };
+    const keyboardHeld = new Set<number>();
+    let padHeld = new Set<number>();
+    const updateKey = (key: number) => set(key, keyboardHeld.has(key) || padHeld.has(key));
+    const updatePad = (next: Set<number>) => {
+      const previous = padHeld;
+      padHeld = next;
+      for (const key of previous) if (!next.has(key)) updateKey(key);
+      for (const key of next) if (!previous.has(key)) updateKey(key);
+    };
     addEventListener('keydown', (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       const k = DIK[e.code];
-      if (k) set(k, true);
+      if (k) { keyboardHeld.add(k); updateKey(k); }
       if (e.key === 'Backspace') {
         postChar(8);
       } else if (e.key === 'Enter') {
@@ -432,15 +443,38 @@ if (q.has('canvas') || q.has('gpu')) {
     });
     addEventListener('keyup', (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       const k = DIK[e.code];
-      if (k) { set(k, false); e.preventDefault(); }
+      if (k && keyboardHeld.delete(k)) updateKey(k);
+      if (k && target?.tagName !== 'INPUT' && target?.tagName !== 'TEXTAREA') e.preventDefault();
     });
-    addEventListener('blur', () => keys.subarray(0, 264).fill(0));
+    const releaseInputs = () => {
+      keyboardHeld.clear();
+      padHeld.clear();
+      keys.subarray(0, 264).fill(0);
+    };
+    addEventListener('blur', releaseInputs);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) releaseInputs(); });
+
+    let raf = 0;
+    let padIndex: number | undefined;
+    const pollPad = () => {
+      const active = !document.hidden && document.hasFocus() &&
+        !document.activeElement?.matches('input, textarea, select, [contenteditable]');
+      const pad = active ? allPads().find(g => g?.connected && g.mapping === 'standard') ?? null : null;
+      if (pad && pad.index !== padIndex) log(`[input] controller connected: ${pad.id}`);
+      padIndex = pad?.index;
+      updatePad(proStreetPadKeys(pad));
+      raf = requestAnimationFrame(pollPad);
+    };
+    raf = requestAnimationFrame(pollPad);
+    void p.exited.then(() => {
+      cancelAnimationFrame(raf);
+      updatePad(new Set());
+    });
     const cv = document.getElementById('frame');
     cv?.addEventListener('mousedown', (e: MouseEvent) => set(256 + Math.min(e.button, 7), true));
     addEventListener('mouseup', (e: MouseEvent) => set(256 + Math.min(e.button, 7), false));
-    log('[input] keyboard, text typing and mouse buttons go to the game');
+    log('[input] keyboard, mouse and standard gamepads go to the game');
   });
 }
 // ?net=<name>: the virtual LAN (web/src/net) under that player name; the notices the app shows over the game, logged.

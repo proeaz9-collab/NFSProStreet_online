@@ -54,6 +54,14 @@ http://localhost:8080/test/hostcheck.html?wasm=/prostreet.wasm&pages=40960&pool=
 
 The keyboard reaches the game on that page (Enter, arrows, Esc), and so does the sound: the first click or key press starts it (browsers start audio only after one). Headless Chromium can run WebGPU (SwiftShader, `--enable-unsafe-webgpu`) but loses the device as soon as a WebGPU canvas presents, so `--gpu` uses `gpu=offscreen`: the frames are drawn but not shown, and `--shot` reads the back buffer back.
 
+Standard Gamepad API controllers also work on that page. Pair the controller
+with the device, focus the page, and press a controller button. A/Cross confirms,
+B/Circle and Start/Options go back or pause, the D-pad navigates, the left stick
+steers, and RT/R2 and LT/L2 hold the accelerate and brake keys. This uses the
+keyboard mailbox, so steering and pedals are digital. Tap the page once if the
+browser has not unlocked audio.
+
+
 ## Checked
 
 | Check | Wasm (browser) | Native |

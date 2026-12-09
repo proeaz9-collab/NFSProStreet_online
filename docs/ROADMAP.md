@@ -75,7 +75,7 @@ flowchart TD
 | **Authentic Engine Audio (AEMS)** | Calls to dynamic x86 AEMS sound banks are skipped; car RPM revs, tire screech, and DJ speech are basic or missing. | Dump sound banks with `PROSTREET_AEMS_DUMP=1` and lift them via `scripts/lift_aems.py` into native C shards. |
 | **Discipline-Specific Mechanics** | Specialized events need validation beyond Grip/Circuit. | Implement and verify Drag staging/burnout mini-game, Drift angle scoring multiplier, and Speed Challenge highway streaming. |
 | **`artifacts/nfs.exe.unpacked` Dependency** | Lifter and boot scripts currently default to an unpacked memory image. | Update lifter and `mem_load_pe()` to directly read the retail `game/nfsps.exe` (or embed static data in WASM). |
-| **Browser Gamepad Input** | Currently only keyboard is routed to the browser canvas. | Wire `navigator.getGamepads()` in `platform_web.c` for analog stick steering and analog trigger throttle/brake. |
+| **Browser Gamepad Input** | The browser launch page maps standard controllers onto the existing DirectInput keyboard mailbox. | Add a native DirectInput gamepad device for analog steering and triggers. |
 
 ---
 
